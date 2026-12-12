@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-11
+
+Product name and brand identity (Gridge), security and consistency fixes found in an audit, and an audit-log index.
+
+### Added
+
+- Product name **Gridge** (interface, emails, PDF metadata, manifest, `MAIL_FROM_NAME` default and logo wordmark). The repository and package keep the `php-mvc-admin-starter` name; existing installs may update `MAIL_FROM_NAME` in their `.env`.
+- Brand identity: four-tile symbol (three granted permissions, one pending) in `public/img/brand/` — colour and dark-theme variants, small-size cut and horizontal lockup. It replaces the placeholder logo in the sidebar, the mobile navbar, the sign-in / password / invitation pages and the error pages.
+- The audit log PDF carries the logo in its header, and the password-reset and invitation emails use the brand colour and embed the logo (inline attachment, so it shows even when `APP_URL` is not public).
+- Favicon set (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, 192/512 and maskable icons) and `site.webmanifest`, also in `public/img/brand/`, linked from every layout through `views/layouts/favicons.php`.
+- `SECURITY.md` with the private vulnerability reporting process, and a README reorganised around a quick start and grouped features.
+
+### Changed
+
+- Composer resolves against PHP 8.2 (`config.platform.php`), so `composer update` cannot pick pint or phpunit versions that need PHP 8.3.
+- Submenu items in the side menu are indented one level, and the footer text is centered on phones.
+- New test that fails when a route outside the public allowlist lacks `auth`, or a module route lacks its `perm:*`.
+- The "events today" count of the audit log uses a date range instead of `DATE(created_at)`, so it can use the `created_at` index.
+- New `idx_al_ip_created (ip_address, created_at)` index on `activity_logs` for the per-IP failed-login throttle that runs on every login attempt.
+
+### Removed
+
+- Dead code: the legacy email/document login helpers, `User::updateImage`, `Controller::{param, requireLogin, requirePermission}`, `Permission::getUsersWithoutFormatted` and its route `GET /permissions/get-users-without`.
+- Five unused images from `public/img/` (`AdminLTELogo.png`, `avatar.png`, `e-commerce_logo.png`, `producto_default.png`, `whatsapp.jpg`).
+
+### Fixed
+
+- On phones (≤ 576 px) the side menu items were centered and the submenu arrow sat next to the label: the 44 px touch-target rule turned `.app-sidebar .nav-link` into a centered `inline-flex`. The menu now keeps AdminLTE's left-aligned `flex` layout and only gets the minimum height.
+- An administrator who is demoted loses the admin flag on their next request (it used to stay in the session until logout), and changing a user's role bumps `permissions_updated_at`.
+- Activating or deactivating a permission is admin-only, reads the current status from the database and invalidates the cache of every user that holds it, directly or through a role. Role status toggles also read the status from the database.
+- The setup guide no longer copies a default avatar that does not exist in `public/img/` (it already ships in `public/uploads/users/`).
+- Changing your avatar deletes the old file only after the update succeeds, and a failed user creation removes the uploaded image. The permission detail page no longer reads a `position` column that does not exist.
+- `POST /forgot-password` creates a token and sends an email at most once every 2 minutes per user; the response stays the same.
+- Sign-in by document number no longer picks an arbitrary account when two document types share the number: it matches nothing and those accounts sign in by email.
+- Internal errors no longer reach the user: a database failure in a model leaves a generic message (the detail goes to `error_log`), a failed connection answers a generic 500, and uncaught exceptions render the 500 page (JSON for AJAX). `?module[]=x` on the audit log no longer raises a `TypeError`. Account profile output is escaped in the view.
+
+### Upgrade notes
+
+There is no migration system. Existing installations must add the index by hand (and may set `APP_VERSION=4.2.0` and `MAIL_FROM_NAME` in their `.env`):
+
+```sql
+ALTER TABLE activity_logs ADD KEY idx_al_ip_created (ip_address, created_at);
+```
+
 ## [4.1.0] - 2026-11-17
 
 Flat table style rolled out to every listing, plus two shared table fixes.
@@ -134,16 +178,13 @@ Developer tooling and CI efficiency pass. No runtime behaviour changes for end u
 - **Composer scripts** — `lint` (`pint --test`), `lint:fix` (`pint`), `stan` (`phpstan analyse`), and `check` (runs `lint` + `stan` + `test`).
 - **CI `quality` job** in `.github/workflows/tests.yml` — runs Pint (`--test`) and PHPStan on every triggered run, no DB required.
 
-### Docs
-
-- **`AGENTS.md` is now the single source of truth** for setup, architecture, and every coding convention (previously split and partly duplicated between `AGENTS.md` and `CLAUDE.md`). `CLAUDE.md` is reduced to an `@AGENTS.md` import plus Claude Code–specific notes (memory, skills, MCP). Deep-dive material stays in `docs/`. References in `PROMPTS.md`, `CONTRIBUTING.md`, and `.claude/skills/code-review/SKILL.md` updated accordingly.
-
 ### Changed
 
 - **CI triggers** (`.github/workflows/tests.yml`) — `push` now only runs on `main` and tags; feature branches are covered by the `pull_request` event instead, removing the duplicate push+PR run. Added `paths-ignore` (docs, `public/css`/`js`/`img`, `LICENSE`, `.gitignore`) and a `concurrency` group that cancels superseded runs on the same ref.
 - **GitHub Actions** — `actions/checkout` bumped `v4` → `v5` (drops the Node 20 deprecation warning).
 - **Code style** — 22 files under `app/`, `tests/`, `routes/` reformatted to PSR-12 via Pint (whitespace, brace position, argument spacing, unused-import removal). No logic changes.
 - **`composer.json`** — `require-dev` and `psr-4` blocks reformatted by Composer on dependency add.
+- **`AGENTS.md` is now the single source of truth** for setup, architecture, and every coding convention (previously split and partly duplicated between `AGENTS.md` and `CLAUDE.md`). `CLAUDE.md` is reduced to an `@AGENTS.md` import plus Claude Code–specific notes (memory, skills, MCP). Deep-dive material stays in `docs/`. References in `PROMPTS.md`, `CONTRIBUTING.md`, and `.claude/skills/code-review/SKILL.md` updated accordingly.
 
 ### Fixed
 
@@ -210,7 +251,7 @@ UI audit pass (via the `impeccable` skill) over `dashboard`, `users`, `permissio
 
 - **Remember-me cookie not revoked on password reset via token** — `UserPasswordTrait::resetPassword()` (used by `InvitationController::acceptInvitation()` and `PasswordResetController::resetPassword()`) updated the password hash but never called `clearRememberToken()`, unlike `User::updatePassword()`. An attacker's stolen remember-me cookie stayed valid after the account owner accepted an invitation or completed a forgot-password reset. `clearRememberToken($id)` is now called after a successful password update in `resetPassword()`, matching `updatePassword()`.
 
-### Docs
+### Changed
 
 - **README polished for open source** — added PRs-welcome/Conventional-Commits badges, a quick-nav link row, a full Table of Contents, and a Screenshots section (login, dashboard, users, roles).
 - **`CONTRIBUTING.md` name fix** — replaced leftover "ProyectoBase" references (title, intro, PHPDoc `@package` examples, closing line) with "PHP MVC Admin Starter" / `PhpMvcAdminStarter`.
@@ -320,7 +361,7 @@ UI audit pass (via the `impeccable` skill) over `dashboard`, `users`, `permissio
     - `Permission::getUsersWithoutFormatted()` centralises Select2 formatting; `PermissionController::getUsersWithout()` delegates to it.
     - `Role::syncPermissions()` now internally invalidates permission timestamps for all role users after commit; `RoleController` no longer needs to do it manually.
 
-### Refactored
+### Changed
 
 - **`app/Core/Model.php`** — base class now provides fully usable generic CRUD (`find`, `all`, `insert`, `update`, `delete`, `query`, `getLastInsertId`, `trimInput`). All concrete models extend and inherit these; model-specific methods override only where JOINs or custom field handling are needed.
 - **`$tabla` → `$table`** — renamed in `User`, `Role`, and `Permission` to match the protected `$table` property declared in the base `Model`. Visibility changed from `private` to `protected` so the base class can reference it.
@@ -753,6 +794,13 @@ If upgrading from 3.0.x, follow these steps:
 - Inconsistent routing patterns
 - Missing request method validation
 
+## [3.0.1] - 2026-04-15
+
+### Changed
+
+- Documentation and versioning updated for 3.0.1.
+- Seeder dataset expanded for manual testing.
+
 ## [3.0.0] - 2026-04-14
 
 ### Added
@@ -988,18 +1036,15 @@ If upgrading from 3.0.x, follow these steps:
 - Repository references updated to php-mvc-admin-starter in README and documentation
 - Standardized @author tags to jandrescodes across all files
 - Enhanced code organization with proper @subpackage annotations
+- All PHP classes and files now include proper PHPDoc headers
+- JavaScript modules documented with JSDoc standards
+- Consistent package and authorship information throughout codebase
 
 ### Fixed
 
 - Inconsistent project naming across different files
 - Missing documentation headers in controller and service files
 - Outdated repository URLs in installation instructions
-
-### Documentation
-
-- All PHP classes and files now include proper PHPDoc headers
-- JavaScript modules documented with JSDoc standards
-- Consistent package and authorship information throughout codebase
 
 ## [1.0.0] - 2025-08-23
 
@@ -1024,7 +1069,9 @@ If upgrading from 3.0.x, follow these steps:
 - SQL injection protection with prepared statements
 - XSS prevention with input sanitization
 
-[unreleased]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.0.0...main
+[Unreleased]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.2.0...main
+[4.2.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.1.0...4.2.0
+[4.1.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.0.0...4.1.0
 [4.0.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/3.18.1...4.0.0
 [3.18.1]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/3.18.0...3.18.1
 [3.18.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/3.17.0...3.18.0
@@ -1050,6 +1097,7 @@ If upgrading from 3.0.x, follow these steps:
 [3.3.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/3.2.0...3.3.0
 [3.2.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/3.1.0...3.2.0
 [3.1.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/3.0.1...3.1.0
+[3.0.1]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/3.0.0...3.0.1
 [3.0.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/2.3.1...3.0.0
 [2.3.1]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/2.3.0...2.3.1
 [2.3.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/2.2.0...2.3.0

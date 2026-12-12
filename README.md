@@ -1,100 +1,68 @@
 <div align="center">
 
-# PHP MVC Admin Starter
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/img/brand/logo-horizontal-dark.svg">
+  <img src="public/img/brand/logo-horizontal.svg" alt="Gridge" height="56">
+</picture>
+
+**A PHP MVC admin starter: authentication, users, roles and permissions, ready to build on.**
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-blue)](https://php.net)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-4.1.0-green)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.2.0-green)](CHANGELOG.md)
 [![Tests](https://github.com/jandrescodes/php-mvc-admin-starter/actions/workflows/tests.yml/badge.svg)](https://github.com/jandrescodes/php-mvc-admin-starter/actions/workflows/tests.yml)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://conventionalcommits.org)
-
-A PHP starter template with authentication, user management, and role-based permission control. Built on a pure MVC architecture with a custom PSR-4 autoloader and Composer for dependency management.
-
-> A solid starting point for PHP web applications that need a secure admin panel out of the box.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 [Features](#features) •
-[Installation](#installation) •
+[Quick start](#quick-start) •
 [Documentation](#developer-docs) •
 [Contributing](#contributing) •
-[License](#license)
+[Security](#security)
+
+![Gridge dashboard](docs/screenshots/dashboard.png)
 
 </div>
 
-## Table of Contents
-
-- [PHP MVC Admin Starter](#php-mvc-admin-starter)
-    - [Table of Contents](#table-of-contents)
-    - [Features](#features)
-    - [Screenshots](#screenshots)
-        - [Login](#login)
-        - [Dashboard](#dashboard)
-        - [User Management](#user-management)
-        - [Role \& Permissions](#role--permissions)
-    - [Requirements](#requirements)
-    - [Installation](#installation)
-    - [Configuration `.env`](#configuration-env)
-    - [Adding a New Module](#adding-a-new-module)
-    - [Architecture](#architecture)
-    - [Testing](#testing)
-    - [Code Quality](#code-quality)
-    - [Continuous Integration](#continuous-integration)
-    - [Tech Stack](#tech-stack)
-    - [Security](#security)
-    - [Developer Docs](#developer-docs)
-    - [AI Integration](#ai-integration)
-    - [Contributing](#contributing)
-    - [Changelog](#changelog)
-    - [License](#license)
+**Gridge** is a starting point for PHP applications that need a secure admin panel out of the box. Pure MVC on Composer's PSR-4 autoloading, AdminLTE 4 on Bootstrap 5.3 without jQuery, PDO/MySQL, and no build step.
 
 ## Features
 
-- **Secure authentication** — Login by email or document number, CSRF protection, anti-session hijacking, inactivity logout, persistent remember-me cookie, brute-force lockout
-- **User management** — Full CRUD, profile images, account activation/deactivation, invitation by email (admin creates pending user → 48 h token link → user sets password → account activated)
-- **Role management** — Role catalog with CRUD, role↔permission assignment UI, system-role protection (`is_system`, admin-only), logical delete only; nobody can grant a permission they do not hold
-- **Permission control** — Two-level permission model: direct per-user assignments + role-inherited permissions (UNION, deduplicated); adaptive navigation menu; zero DB queries per check
-- **Audit Log** — Append-only activity log for all admin actions (login, logout, user/role/permission CRUD); filterable by module, action, user, and date range; detail modal with human-readable key/value breakdown; export to Copy / CSV / Excel / PDF / Print from the table; server-side PDF export (TCPDF) gated by `audit_log_export`; log access gated by `audit_log` permission
-- **Metrics dashboard** — Chart.js charts (donut active/inactive/pending, bar, line) + stat cards for users, permissions, roles, and today's audit events; toggleable access-metrics row (pending invitations, resets this week) with localStorage persistence and CSS slide+fade animation; staggered entrance animations for stat cards and chart cards; session-based cache with event-driven invalidation
-- **Custom error pages** — Styled 403, 404, and 500 error pages sharing one layout (`views/layouts/error.php`), WCAG AA-compliant color tokens, and full dark mode support
-- **Composer-managed** — Native PSR-4 autoloading for `App\*`; Composer handles both autoloading and third-party packages
-- **AdminLTE 4** — Production-ready responsive dashboard on Bootstrap 5.3, no jQuery
-- **PDF generation** — Built-in report generation with TCPDF: server-side PDF export of the audit log (respects the active filters, UTF-8, paginated header/footer)
-- **Dark mode** — system-aware toggle (moon/sun) in the navbar; preference stored in `localStorage`, falls back to `prefers-color-scheme`; anti-FOUC inline script prevents flash on reload; covers all modules, auth standalone pages, and error pages
-- **Accessible by default** — labeled form inputs, `aria-pressed`/`aria-label` on icon-only toggles, `prefers-reduced-motion` respected, `<noscript>` fallback for flash messages
-- **Consistent listings** — Users, Roles, Permissions and Audit Log share one flat table style (single toolbar with search, status filter, Reports/Columns menus; footer pager; row actions fold into a menu on phones; continuous `#` counter across pages)
-- **Full UI toolkit** — Tabulator, Tom Select, SweetAlert2, Chart.js, Bootstrap Icons and native form validation included
+**Security**
+
+- Login by email or document number, CSRF protection, session-hijacking checks, inactivity logout and remember-me
+- Brute-force lockout per account and per IP, generic failure messages
+- Privilege-escalation guards: nobody grants a role or permission they do not hold
+- Server-side validation of uploads, prepared statements everywhere, output escaped at the view layer
+
+**Administration**
+
+- Users: full CRUD, profile images, activation, invitation by email (48 h link)
+- Roles and permissions: role catalog, direct and role-inherited permissions, zero DB queries per check
+- Audit log: append-only record of admin actions, filterable, exportable to Copy / CSV / Excel / PDF / Print
+
+**Interface**
+
+- Metrics dashboard with Chart.js and session cache
+- Consistent flat tables (Tabulator): search, filters, column menu, responsive row actions
+- Dark mode, accessible forms, custom 403/404/500 pages
+
+**Tooling**
+
+- PHPUnit (unit and integration), PHPStan level 5, Pint, GitHub Actions CI, Dependabot
+- Server-side PDF reports (TCPDF) and HTML emails (PHPMailer) carrying the brand
 
 ## Screenshots
 
-### Login
+| Login                                |
+| ------------------------------------ |
+| ![Login](docs/screenshots/login.png) |
 
-Session-based login with brute-force lockout and remember-me support.
+| Users                                |
+| ------------------------------------ |
+| ![Users](docs/screenshots/users.png) |
 
-![Login](docs/screenshots/login.png)
-
----
-
-### Dashboard
-
-Metrics overview with Chart.js charts and event-driven cache invalidation.
-
-![Dashboard](docs/screenshots/dashboard.png)
-
----
-
-### User Management
-
-Full CRUD with profile images, activation/deactivation, and email invitations.
-
-![Users](docs/screenshots/users.png)
-
----
-
-### Role & Permissions
-
-Role catalog with role↔permission assignment and system-role protection. Granting is bounded by what the actor holds (see [docs/guides/ACCESS_CONTROL.md](docs/guides/ACCESS_CONTROL.md)).
-
-![Roles](docs/screenshots/roles.png)
+| Roles and permissions                |
+| ------------------------------------ |
+| ![Roles](docs/screenshots/roles.png) |
 
 ## Requirements
 
@@ -102,7 +70,7 @@ Role catalog with role↔permission assignment and system-role protection. Grant
 - MySQL 5.7+ / MariaDB 10.4+
 - Apache 2.4+ or Nginx
 
-## Installation
+## Quick start
 
 ```bash
 # 1. Clone the repository
@@ -120,15 +88,16 @@ mysql -u root -p < database/seeder.sql
 cp .env.example .env
 # Edit .env with your credentials (see Configuration section)
 
-# 5. Create the uploads directory
-mkdir -p public/uploads/users
-cp public/img/user_default.jpg public/uploads/users/
+# 5. Make the uploads directory writable by the web server
+chmod 777 public/uploads/users
 ```
 
 Open `http://localhost/php-mvc-admin-starter/` in your browser.
 
 **Default credentials:** `admin@sistema.com` / `admin123`
-⚠️ Change the default credentials immediately after installation.
+
+> **Change this password before exposing the app.** The seeder is for development only.
+
 For all seeded test users and their permissions, see [docs/guides/SEEDING.md](docs/guides/SEEDING.md).
 
 ## Configuration `.env`
@@ -143,7 +112,7 @@ DB_CHARSET=utf8mb4
 APP_URL=http://localhost/php-mvc-admin-starter/public
 TIMEZONE=America/La_Paz
 DEBUG=false
-APP_VERSION=4.1.0
+APP_VERSION=4.2.0
 
 # Dashboard cache TTL in seconds (0 to disable)
 DASHBOARD_CACHE_TTL=300
@@ -163,7 +132,7 @@ MAIL_PORT=587
 MAIL_USER=your_email@gmail.com
 MAIL_PASS=your_app_password
 MAIL_FROM=your_email@gmail.com
-MAIL_FROM_NAME="Admin Starter"
+MAIL_FROM_NAME="Gridge"
 ```
 
 ## Adding a New Module
@@ -191,7 +160,7 @@ This project is designed to be extended. To add a module (e.g. `Products`):
 <?php endif; ?>
 ```
 
-The autoloader automatically resolves any class whose namespace matches the directory structure.
+Composer's PSR-4 autoloader resolves any class whose namespace matches the directory structure.
 
 ## Architecture
 
@@ -263,6 +232,8 @@ changes are skipped via `paths-ignore` (css/js changes run, since `quality` veri
 | Quality      | PHPStan (level 5), Laravel Pint (PSR-12), Dependabot      |
 
 ## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md). What the app does:
 
 - File uploads validated server-side with `finfo` MIME detection (never trusts `$_FILES['type']`); extension whitelist enforced; `public/uploads/users/.htaccess` blocks PHP execution as defense-in-depth
 - Session flash messages (`$_SESSION['message']`, `$_SESSION['welcome_user']`) interpolated into JS via `json_encode()` — immune to `</script>` injection

@@ -123,7 +123,6 @@ JS modules call the clean routes registered in `routes/web.php` (all `POST` unle
 | Create / update permission          | `POST /permissions/create`, `/permissions/update`           |
 | Toggle permission status            | `POST /permissions/toggle-status`                           |
 | Assign / revoke a user permission   | `POST /permissions/assign-user`, `/permissions/revoke-user` |
-| Users without a permission          | `GET /permissions/get-users-without`                        |
 | Check permission name uniqueness    | `POST /permissions/check-name`                              |
 | Create / update role                | `POST /roles/create`, `/roles/update`                       |
 | Toggle role status                  | `POST /roles/toggle-status`                                 |

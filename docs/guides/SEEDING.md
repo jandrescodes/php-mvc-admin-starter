@@ -11,8 +11,8 @@ mysql -u root -p < database/seeder.sql
 
 ## Rerun behavior
 
-The seeder truncates `activity_logs`, `password_resets`, `user_permissions`, `role_permissions`, `users`, `permissions`, and `roles` before inserting data again.
-This keeps seed imports deterministic and avoids duplicate records in local environments.
+`database/seeder.sql` only inserts: it does **not** truncate. Running it on a database that already has roles fails with `Duplicate entry 'Administrator' for key 'uq_roles_name'` and changes nothing.
+To load it again, empty `activity_logs`, `password_resets`, `user_permissions`, `role_permissions`, `users`, `permissions` and `roles` first (with `SET FOREIGN_KEY_CHECKS=0` around the `TRUNCATE`s), or recreate the database from `schema.sql`. Either way every user, role and audit entry in that database is lost, so take a `mysqldump` first if it holds anything you want to keep.
 
 ## Seeded roles
 

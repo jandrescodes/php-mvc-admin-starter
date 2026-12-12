@@ -36,8 +36,8 @@ All authentication, session, and remember-me concerns are centralised in the sta
 | `Auth::syncPasswordFingerprint()`            | Re-syncs `pw_fp` after a password change made from the current session (keeps it alive)                             |
 | `Auth::canGrantPermissionIds(array $ids)`    | `true` for admins; for everyone else only if they hold every permission in `$ids`                                   |
 | `Auth::canManageUser(array $target)`         | `true` for admins; otherwise only if the target's effective permissions (role + direct) are a subset of the actor's |
-| `Auth::reloadPermissions()`                  | Rebuilds the session permission cache from the DB (role + direct) — used after a self-edit                          |
-| `Auth::refreshPermissionsIfStale()`          | Reloads permission cache from DB if `permissions_updated_at` is newer than session timestamp                        |
+| `Auth::reloadPermissions()`                  | Rebuilds the session permission cache from the DB (role + direct) and re-reads the role flags — used after a self-edit |
+| `Auth::refreshPermissionsIfStale()`          | Reloads permission cache and role flags (`user_is_admin`, `user_role`) from DB if `permissions_updated_at` is newer than session timestamp |
 | `Auth::issueRememberCookie(int $userId)`     | Generates token, stores SHA-256 hash in DB, sets cookie                                                             |
 | `Auth::attemptRememberLogin()`               | Validates cookie token, auto-logs in, rotates token                                                                 |
 | `Auth::clearRememberCookie(int $userId)`     | NULLs DB token, expires cookie                                                                                      |
@@ -118,11 +118,13 @@ Implemented in `App\Services\LoginThrottleService` + `App\Models\User`. Controll
 
 **How it works:**
 
-1. `AuthController::login()` resolves the user row via `User::findByEmail()` or `User::findByDocumentNumber()` **before** calling `password_verify`.
+1. `AuthController::login()` resolves the user row via `User::findByEmail()` or `User::findByDocumentNumber()` **before** calling `password_verify`. A document number is unique only together with its document type, so when two accounts share the number `findByDocumentNumber()` returns `false` (nothing is guessed) and those accounts sign in by email.
 2. If the user exists, `LoginThrottleService::isLocked()` evaluates `locked_until` vs `NOW()` (lazy — no write). If locked, the request is rejected with the same generic message used for a wrong password and `password_verify` is never called.
 3. On a credential failure (wrong password), `LoginThrottleService::registerFailure()` calls `User::recordFailure()` — a single UPDATE that increments `login_attempts` and sets `locked_until` when the threshold is reached. Non-existent emails do not generate any DB write.
 4. On a successful login, `LoginThrottleService::clearOnSuccess()` resets all three throttle columns to their defaults.
 5. **Lazy unlock** — `locked_until` is evaluated on the next attempt. No cron job required. Once `locked_until ≤ NOW()`, `getLockStatus()` returns `locked=false`.
+
+**Forgot-password throttle:** `POST /forgot-password` creates a token and sends an email at most once per user every `PasswordResetController::RESET_COOLDOWN_MINUTES` (2). Inside the window nothing is created or sent, and the response is the same generic one (`PasswordReset::recentlyRequested()`).
 
 **Admin manual unlock:**
 
@@ -186,6 +188,7 @@ Holding `users`, `roles` or `permissions` does not make someone an administrator
 | Remove permissions from a role                                   | Actor must hold the removed active permissions; inactive assignments are kept                | `RoleController::syncPermissions()`, `Role::syncPermissions()` |
 | Assign / revoke a permission to a user                           | Target must not be an admin; actor must hold the permission when assigning                   | `PermissionController::assignUser()/revokeUser()`              |
 | Rename a permission                                              | Admin only (the name is the key checked by `perm:NAME`)                                      | `PermissionController::update()`                               |
+| Activate / deactivate a permission                               | Admin only; current status is read from the DB (never from POST)                             | `PermissionController::toggleStatus()`                         |
 | Toggle a user's status                                           | Current status is read from the DB (never from POST); pending users and oneself are rejected | `UserController::toggleUserStatus()`                           |
 
 The user and role lists also tell the client what each row allows: `manage` per row (users: derived from `Auth::canManageUser()`; roles: `admin || !is_system`, built in `RoleController` from `role.is_system`). The tables draw only the permitted buttons; the server-side rules above stay the real barrier. Updating, toggling or syncing a role that does not exist answers `Role not found.`
@@ -202,7 +205,9 @@ Permission changes are cached in session and refreshed when stale.
 
 - Session value: `$_SESSION['permissions_ts']`
 - DB value: `users.permissions_updated_at`
-- Refresh trigger: `Auth::refreshPermissionsIfStale()` — called by `AuthMiddleware` on every authenticated request — compares both values and reloads the UNION from DB if the DB timestamp is newer.
+- Refresh trigger: `Auth::refreshPermissionsIfStale()` — called by `AuthMiddleware` on every authenticated request — compares both values and reloads the UNION from DB if the DB timestamp is newer. The same reload rewrites `user_is_admin` and `user_role` from the current role, so an administrator who is demoted stops being one on their next request.
+- `User::update()` bumps `permissions_updated_at` by itself when `role_id` changes.
+- `Permission::updateStatus()` bumps it (in the same transaction) for every user that holds the permission directly or through a role, so deactivating a permission takes effect without a new login.
 
 **After changing direct user permissions:** call `$userModel->updatePermissionsTimestamp($userId)`.
 
@@ -246,11 +251,10 @@ For any new protected route, declare middleware in `routes/web.php`:
 ['method' => 'GET', 'path' => '/products', 'controller' => 'Product@index', 'middleware' => ['auth', 'perm:products']],
 ```
 
-Within the controller method, additional inline checks are available via the base `Controller` helpers:
+Within the controller method, CSRF is validated through the base `Controller` helper:
 
 ```php
 $this->csrfCheck();               // validates CSRF; returns JSON 403 for AJAX or redirects
-$this->requirePermission('products'); // re-checks permission and renders 403 view on failure
 ```
 
 Views and layouts can gate nav items and action buttons directly:
