@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- AdminLTE 4.10.1 → 4.10.4 and SweetAlert2 11.26.25 → 11.26.26 (copied to `public/`; the other AdminLTE-aligned libraries are unchanged).
+
 ## [4.2.0] - 2026-12-11
 
 Product name and brand identity (Gridge), security and consistency fixes found in an audit, and an audit-log index.

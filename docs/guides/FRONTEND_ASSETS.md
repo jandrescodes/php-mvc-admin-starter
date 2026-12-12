@@ -4,13 +4,13 @@ Reference for the libraries copied into `public/` by `npm run assets` (rules and
 
 | Archivo en `public/`                                            | Origen                                               | sha384                                                             |
 | --------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
-| `js/lib/adminlte/adminlte.min.js`                               | AdminLTE 4.10.1, Composer (`almasaeed2010/adminlte`) | `shXf1qVpiVWOxvoS++WEJAWh0pwODvYHl7MGqTbmmaNdZASt7JJxS3P4RxBN/lp3` |
+| `js/lib/adminlte/adminlte.min.js`                               | AdminLTE 4.10.4, Composer (`almasaeed2010/adminlte`) | `ky4R5IJyZE88cWx3sapvKF0JUhiVH+60KQ1lPRf0asgYV3iyneYnG2i3Fqmcso+p` |
 | `js/lib/bootstrap/bootstrap.bundle.min.js`                      | Bootstrap 5.3.8, npm                                 | `FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI` |
 | `js/lib/overlayscrollbars/overlayscrollbars.browser.es6.min.js` | OverlayScrollbars 2.16.0, npm                        | `8Ko/rTyh+vMEKn5C3G3cFsAqjuuMebZHqRNfP2OgbQtJDDMOWXmWrP6OhJQaMXyk` |
 | `js/plugins/tabulator/tabulator.min.js`                         | Tabulator 6.6.1, npm                                 | `G2ks3Wc8ERwZQbUnD+D54IZmFUlgMENIYP7tgDtz5ANc7yNyu+z0+4qn7Iit8jsH` |
 | `js/plugins/tom-select/tom-select.complete.min.js`              | Tom Select 2.6.2, npm                                | `1mYKSrq1Nu5YJmWrIU9cvwWQlUyyukJJM9XMkAxY03nb/T69CK+Sn7rjFxVU3SSM` |
 | `js/plugins/chart/chart.umd.min.js`                             | Chart.js 4.5.1, npm                                  | `jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ` |
-| `js/plugins/sweetalert2/sweetalert2.min.js`                     | SweetAlert2 11.26.25, npm                            | `hW8ZCQHtRH+nVOAkHZ4amZvYsAtKn1ZOvMV6dNag1Rb1thWmLZMBKTRxFV0cOxiK` |
+| `js/plugins/sweetalert2/sweetalert2.min.js`                     | SweetAlert2 11.26.26, npm                            | `3pD12cc9u27d/2O+U/2GRTd0qIzk7MY7yC3zJ/gJIUpueWR5T+BZ8h4hns7d3Ajw` |
 | `js/plugins/utils/xlsx.full.min.js`                             | SheetJS 0.20.3, `cdn.sheetjs.com` (**a mano**)       | `EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT` |
 | `js/plugins/utils/jspdf.umd.min.js`                             | jsPDF 4.2.1, npm                                     | `qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3` |
 | `js/plugins/utils/jspdf.plugin.autotable.min.js`                | jspdf-autotable 5.0.9, npm                           | `A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3` |

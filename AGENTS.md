@@ -67,7 +67,7 @@ composer install && npm ci && npm run assets   # Node 22 (.nvmrc); idempotente
 ```
 
 - Al cambiar `package-lock.json` o la versión de AdminLTE, ejecuta `npm run assets` y commitea `public/`.
-- Las seis librerías de AdminLTE 4.10.1 (Bootstrap, Bootstrap Icons, OverlayScrollbars, Tabulator, Tom Select, Chart.js) se mantienen en sus versiones y suben juntas con AdminLTE; Dependabot las ignora salvo avisos de seguridad.
+- Las seis librerías de AdminLTE 4.10.4 (Bootstrap, Bootstrap Icons, OverlayScrollbars, Tabulator, Tom Select, Chart.js) se mantienen en sus versiones y suben juntas con AdminLTE; Dependabot las ignora salvo avisos de seguridad.
 - **SheetJS 0.20.3 solo viene de `cdn.sheetjs.com`** (tarball con integridad en el lockfile): el paquete `xlsx` de npm (0.18.5) tiene CVE-2023-30533 y CVE-2024-22363, corregidos en 0.19.3 y 0.20.2. Dependabot no lo vigila: revísalo a mano. Escáneres como OSV lo marcan por el nombre del paquete aunque la versión ya esté corregida.
 - **Despliegue (`rsync`/`scp`)**: excluir `.git/`, `.github/`, `node_modules/`, `vendor/` (se instala en destino), `package.json`, `package-lock.json`, `.nvmrc`, `scripts/`, `docs/`, `specs/`, `deliverables/` y `tests/`. `.gitattributes` aplica la misma lista a `git archive`.
 
