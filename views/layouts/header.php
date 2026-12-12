@@ -8,7 +8,7 @@
     <meta name="color-scheme" content="light dark">
     <meta name="base-url" content="<?= htmlspecialchars(URL); ?>">
     <meta name="csrf-token" content="<?= htmlspecialchars(generateCSRFToken()); ?>">
-    <title>Base System MVC</title>
+    <title>Gridge</title>
 
     <!-- Anti-FOUC: aplica el tema antes del primer pintado -->
     <script>
@@ -23,7 +23,8 @@
         })();
     </script>
 
-    <link rel="icon" type="image/png" href="<?= URL; ?>/img/e-commerce_logo.png">
+    <?php require __DIR__ . '/favicons.php'; ?>
+    <link rel="stylesheet" href="<?= URL ?>css/core/brand.css">
     <link rel="stylesheet" href="<?= URL; ?>/css/lib/overlayscrollbars/overlayscrollbars.min.css">
     <link rel="stylesheet" href="<?= URL; ?>/css/lib/bootstrap-icons/bootstrap-icons.min.css">
     <!-- AdminLTE 4 (incluye Bootstrap 5) -->
@@ -64,9 +65,10 @@
 
                     <li class="nav-item d-sm-none">
                         <a href="<?= URL; ?>" class="nav-link d-flex align-items-center">
-                            <img src="<?= URL; ?>/img/e-commerce_logo.png" alt="Logo" width="25" height="25"
-                                class="rounded-circle me-2">
-                            <span class="brand-text">Base System</span>
+                            <?php $brandSize = 25;
+                            $brandClass = 'me-2';
+                            require __DIR__ . '/brand-mark.php'; ?>
+                            <span class="brand-text">Gridge</span>
                         </a>
                     </li>
                 </ul>

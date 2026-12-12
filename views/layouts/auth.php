@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="light dark">
     <meta name="base-url" content="<?= htmlspecialchars(URL) ?>">
     <meta name="csrf-token" content="<?= htmlspecialchars(generateCSRFToken()) ?>">
-    <title>Base System | <?= htmlspecialchars($title ?? '') ?></title>
+    <title>Gridge | <?= htmlspecialchars($title ?? '') ?></title>
 
     <!-- Anti-FOUC: aplica el tema antes del primer pintado -->
     <script>
@@ -22,7 +22,8 @@
         })();
     </script>
 
-    <link rel="icon" type="image/png" href="<?= URL ?>img/e-commerce_logo.png">
+    <?php require __DIR__ . '/favicons.php'; ?>
+    <link rel="stylesheet" href="<?= URL ?>css/core/brand.css">
     <link rel="stylesheet" href="<?= URL ?>css/lib/bootstrap-icons/bootstrap-icons.min.css">
     <!-- AdminLTE 4 (incluye Bootstrap 5) -->
     <link rel="stylesheet" href="<?= URL ?>css/lib/adminlte/adminlte.min.css">

@@ -39,7 +39,7 @@ class AuditLogPdfExporter
         $pdf->generatedAt  = $meta['generated_at'] ?? '';
         $pdf->generatedBy  = $meta['generated_by'] ?? '';
 
-        $pdf->SetCreator('System');
+        $pdf->SetCreator('Gridge');
         $pdf->SetAuthor($pdf->generatedBy);
         $pdf->SetTitle($pdf->reportTitle);
 

@@ -1,0 +1,5 @@
+/* El símbolo tiene dos variantes de color; la que se ve sale de data-bs-theme (sin parpadeo al cargar). */
+:root[data-bs-theme="dark"] .brand-logo-light,
+:root:not([data-bs-theme="dark"]) .brand-logo-dark {
+    display: none;
+}

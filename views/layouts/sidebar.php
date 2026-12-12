@@ -25,9 +25,10 @@ $adminMenuOpen = array_reduce($adminPerms, fn($carry, $p) => $carry || $isActive
 <aside class="app-sidebar bg-body shadow">
     <div class="sidebar-brand">
         <a href="<?= URL ?>" class="brand-link">
-            <img src="<?= URL ?>/img/e-commerce_logo.png" loading="eager" alt="Logo"
-                class="brand-image rounded-circle shadow" width="33" height="33">
-            <span class="brand-text fw-light">Base System</span>
+            <?php $brandSize = 33;
+            $brandClass = 'brand-image';
+            require __DIR__ . '/brand-mark.php'; ?>
+            <span class="brand-text fw-light">Gridge</span>
         </a>
     </div>
 

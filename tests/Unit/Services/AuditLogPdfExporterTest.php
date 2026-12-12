@@ -28,6 +28,13 @@ class AuditLogPdfExporterTest extends TestCase
         $this->assertGreaterThan(1000, strlen($pdf));
     }
 
+    public function test_render_embeds_the_brand_logo_in_the_header(): void
+    {
+        $pdf = $this->exporter->render($this->fixtureRows(1), $this->fixtureMeta());
+
+        $this->assertStringContainsString('/Subtype /Image', $pdf);
+    }
+
     public function test_render_with_empty_rows_returns_valid_pdf(): void
     {
         $pdf = $this->exporter->render([], $this->fixtureMeta());

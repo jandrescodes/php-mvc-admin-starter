@@ -56,7 +56,7 @@ return [
     ],
     'app' => [
         'timezone' => $timezone,
-        'name' => 'ProyectoBase',
+        'name' => 'Gridge',
         'url' => URL,
         'debug' => env('DEBUG'),
         'version' => APP_VERSION

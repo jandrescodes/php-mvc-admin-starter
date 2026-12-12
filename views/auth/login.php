@@ -1,6 +1,10 @@
 <div class="card card-outline card-primary">
     <div class="card-header text-center">
-        <h1 class="h3">Base System</h1>
+        <h1 class="h3 mb-0">
+            <?php $brandVariant = 'horizontal';
+            $brandSize = 64;
+            require __DIR__ . '/../layouts/brand-mark.php'; ?>
+        </h1>
     </div>
     <div class="card-body login-card-body">
         <p class="login-box-msg">Enter your credentials to sign in</p>
@@ -46,5 +50,5 @@
 </div>
 
 <div class="login-footer text-center mt-3">
-    <p class="text-body-secondary">&copy; <?= date('Y') ?> Base System. All rights reserved.</p>
+    <p class="text-body-secondary">&copy; <?= date('Y') ?> Gridge. All rights reserved.</p>
 </div>

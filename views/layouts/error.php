@@ -21,7 +21,9 @@
     </script>
 
     <?php $base = defined('URL') ? URL : '/'; ?>
-    <link rel="icon" type="image/png" href="<?= $base ?>img/e-commerce_logo.png">
+    <?php $brandBase = $base;
+    require __DIR__ . '/favicons.php'; ?>
+    <link rel="stylesheet" href="<?= $base ?>css/core/brand.css">
     <link rel="stylesheet" href="<?= $base ?>css/lib/bootstrap-icons/bootstrap-icons.min.css">
     <!-- AdminLTE 4 (incluye Bootstrap 5) -->
     <link rel="stylesheet" href="<?= $base ?>css/lib/adminlte/adminlte.min.css">
@@ -31,6 +33,10 @@
 <body class="d-flex align-items-center justify-content-center min-vh-100 bg-body-secondary"
     data-tone="<?= htmlspecialchars($tone) ?>">
     <main class="text-center p-4">
+        <?php $brandVariant = 'horizontal';
+        $brandSize = 56;
+        $brandClass = 'mb-3';
+        require __DIR__ . '/brand-mark.php'; ?>
         <h1 class="error-code display-1 fw-bold mb-0"><?= htmlspecialchars($code) ?></h1>
         <h2 class="h4 fw-semibold mt-3"><?= htmlspecialchars($heading) ?></h2>
         <p class="text-body-secondary mb-4"><?= htmlspecialchars($message) ?></p>

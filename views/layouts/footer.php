@@ -6,9 +6,8 @@
         <small><i class="bi bi-tag"></i> Version <?= APP_VERSION; ?></small>
     </div>
     <strong>Copyright &copy; <?= date('Y'); ?>
-        <a href="#" class="text-decoration-none">BaseProject</a>
+        <a href="#" class="text-decoration-none">Gridge</a>
     </strong>
-    - Base System
 </footer>
 </div>
 <!-- ./app-wrapper -->

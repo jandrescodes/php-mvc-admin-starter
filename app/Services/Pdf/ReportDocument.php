@@ -41,6 +41,11 @@ class ReportDocument extends \TCPDF
     {
         $pageWidth = $this->getPageWidth();
 
+        $logo = dirname(__DIR__, 3) . '/public/img/brand/symbol-512.png';
+        if (is_file($logo)) {
+            $this->Image($logo, 10, 8, 15, 15, 'PNG');
+        }
+
         $this->SetFont('dejavusans', 'B', 13);
         $this->SetXY(10, 8);
         $this->Cell(0, 7, $this->reportTitle, 0, 1, 'C');

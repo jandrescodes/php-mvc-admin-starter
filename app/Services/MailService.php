@@ -13,6 +13,20 @@ use PHPMailer\PHPMailer\Exception;
  */
 class MailService
 {
+    /** Logo del encabezado; va incrustado (cid) para que se vea sin depender de que APP_URL sea público. */
+    private function brandHeader(): string
+    {
+        return "<img src='cid:brand-logo' alt='Gridge' width='48' height='48' style='display: block; margin-bottom: 10px;'>";
+    }
+
+    private function embedBrand(PHPMailer $mail): void
+    {
+        $logo = dirname(__DIR__, 2) . '/public/img/brand/icon-192.png';
+        if (is_file($logo)) {
+            $mail->addEmbeddedImage($logo, 'brand-logo', 'gridge.png', PHPMailer::ENCODING_BASE64, 'image/png');
+        }
+    }
+
     /**
      * Sends a password reset email.
      *
@@ -24,13 +38,14 @@ class MailService
     {
         $resetLink = URL . 'reset-password?token=' . $token;
 
-        $subject = "Password Reset - Base System";
+        $subject = "Password Reset - Gridge";
         $message = "
         <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;'>
-            <h2 style='color: #007bff;'>Password Reset Request</h2>
+            {$this->brandHeader()}
+            <h2 style='color: #3f6791;'>Password Reset Request</h2>
             <p>You have requested to reset your password. Please click the button below to set a new password:</p>
             <div style='text-align: center; margin: 30px 0;'>
-                <a href='{$resetLink}' style='background-color: #007bff; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold;'>Reset Password</a>
+                <a href='{$resetLink}' style='background-color: #3f6791; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold;'>Reset Password</a>
             </div>
             <p>Or copy and paste this link into your browser:</p>
             <p style='word-break: break-all;'><a href='{$resetLink}'>{$resetLink}</a></p>
@@ -64,12 +79,13 @@ class MailService
 
             // Recipients
             $fromEmail = env('MAIL_FROM', 'noreply@example.com');
-            $fromName  = env('MAIL_FROM_NAME', 'Base System');
+            $fromName  = env('MAIL_FROM_NAME', 'Gridge');
             $mail->setFrom($fromEmail, $fromName);
             $mail->addAddress($email);
 
             // Content
             $mail->isHTML(true);
+            $this->embedBrand($mail);
             $mail->Subject = $subject;
             $mail->Body    = $message;
             $mail->AltBody = "You have requested to reset your password. Use this link: {$resetLink}";
@@ -94,14 +110,15 @@ class MailService
     {
         $inviteLink = URL . 'accept-invitation?token=' . $token;
 
-        $subject = "You've been invited — Base System";
+        $subject = "You've been invited — Gridge";
         $message = "
         <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;'>
-            <h2 style='color: #28a745;'>Welcome to Base System</h2>
+            {$this->brandHeader()}
+            <h2 style='color: #3f6791;'>Welcome to Gridge</h2>
             <p><strong>" . htmlspecialchars($inviterName) . "</strong> has created an account for you.</p>
             <p>Click the button below to set your password and activate your account:</p>
             <div style='text-align: center; margin: 30px 0;'>
-                <a href='{$inviteLink}' style='background-color: #28a745; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold;'>Accept Invitation</a>
+                <a href='{$inviteLink}' style='background-color: #3f6791; color: white; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold;'>Accept Invitation</a>
             </div>
             <p>Or copy and paste this link into your browser:</p>
             <p style='word-break: break-all;'><a href='{$inviteLink}'>{$inviteLink}</a></p>
@@ -132,14 +149,15 @@ class MailService
             }
 
             $fromEmail = env('MAIL_FROM', 'noreply@example.com');
-            $fromName  = env('MAIL_FROM_NAME', 'Base System');
+            $fromName  = env('MAIL_FROM_NAME', 'Gridge');
             $mail->setFrom($fromEmail, $fromName);
             $mail->addAddress($email);
 
             $mail->isHTML(true);
+            $this->embedBrand($mail);
             $mail->Subject = $subject;
             $mail->Body    = $message;
-            $mail->AltBody = "You have been invited to Base System. Accept your invitation here: {$inviteLink}";
+            $mail->AltBody = "You have been invited to Gridge. Accept your invitation here: {$inviteLink}";
 
             $mail->send();
             return true;
