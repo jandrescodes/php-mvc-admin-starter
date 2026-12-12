@@ -153,4 +153,50 @@ class PermissionTest extends IntegrationTestCase
     {
         $this->assertFalse($this->model->nameExists('nonexistent'));
     }
+
+    // -------------------------------------------------------------------------
+    // updateStatus — invalidación de la caché de permisos
+    // -------------------------------------------------------------------------
+
+    private function insertUser(int $id, int $roleId): void
+    {
+        $pdo = \App\Config\Connection::getInstance()->getConnection();
+        $pdo->exec(
+            "INSERT INTO users (id, name, first_surname, document_type, document_number, email, role_id, password, status, permissions_updated_at)
+             VALUES ($id, 'U$id', 'T', 'DNI', '0000010$id', 'u$id@test.com', $roleId, 'x', 1, '2000-01-01 00:00:00')"
+        );
+    }
+
+    private function permissionsStamp(int $userId): string
+    {
+        $stmt = \App\Config\Connection::getInstance()->getConnection()->prepare('SELECT permissions_updated_at FROM users WHERE id = ?');
+        $stmt->execute([$userId]);
+        return (string) $stmt->fetchColumn();
+    }
+
+    public function test_update_status_touches_role_members_direct_holders_and_nobody_else(): void
+    {
+        $pdo = \App\Config\Connection::getInstance()->getConnection();
+        $this->insertUser(3, 2); // miembro del rol Editor (tiene el permiso 1 por rol)
+        $this->insertUser(4, 3); // rol sin el permiso, pero con asignación directa
+        $this->insertUser(5, 3); // sin relación con el permiso
+        $pdo->exec('INSERT INTO user_permissions (user_id, permission_id) VALUES (4, 1)');
+
+        $this->assertTrue($this->model->updateStatus(1, 0));
+
+        $this->assertNotSame('2000-01-01 00:00:00', $this->permissionsStamp(3), 'miembro del rol');
+        $this->assertNotSame('2000-01-01 00:00:00', $this->permissionsStamp(4), 'asignación directa');
+        $this->assertSame('2000-01-01 00:00:00', $this->permissionsStamp(5), 'sin relación');
+    }
+
+    public function test_update_status_reactivation_touches_role_members_again(): void
+    {
+        $this->insertUser(3, 2);
+        $this->model->updateStatus(1, 0);
+        \App\Config\Connection::getInstance()->getConnection()->exec("UPDATE users SET permissions_updated_at = '2000-01-01 00:00:00' WHERE id = 3");
+
+        $this->assertTrue($this->model->updateStatus(1, 1));
+
+        $this->assertNotSame('2000-01-01 00:00:00', $this->permissionsStamp(3));
+    }
 }

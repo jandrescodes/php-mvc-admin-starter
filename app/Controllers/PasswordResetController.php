@@ -11,6 +11,9 @@ use App\Services\MailService;
 
 class PasswordResetController extends Controller
 {
+    /** Ventana mínima entre solicitudes de reset de una misma cuenta */
+    private const RESET_COOLDOWN_MINUTES = 2;
+
     private User          $userModel;
     private PasswordReset $resets;
     private MailService   $mailService;
@@ -74,9 +77,13 @@ class PasswordResetController extends Controller
             $this->redirect(URL . 'login');
         }
 
-        $token = $this->resets->create($userId, 'reset');
-        DashboardCache::forget('resets_this_week');
-        $this->mailService->sendPasswordResetEmail($email, $token);
+        // Dentro de la ventana no se crea token ni se envía correo, pero la
+        // respuesta es idéntica para no revelar el límite ni la cuenta.
+        if (!$this->resets->recentlyRequested($userId, 'reset', self::RESET_COOLDOWN_MINUTES)) {
+            $token = $this->resets->create($userId, 'reset');
+            DashboardCache::forget('resets_this_week');
+            $this->mailService->sendPasswordResetEmail($email, $token);
+        }
 
         regenerateCSRFToken();
 
@@ -100,10 +107,6 @@ class PasswordResetController extends Controller
         }
 
         $pwErrors = $this->userModel->validateNewPassword($password, $confirm);
-        // Reset password flow requires minimum 8 chars (stricter than profile)
-        if (empty($pwErrors) && strlen($password) < 8) {
-            $pwErrors[] = 'Password must be at least 8 characters.';
-        }
         if (!empty($pwErrors)) {
             $_SESSION['message'] = $pwErrors[0];
             $_SESSION['icon']    = 'error';

@@ -105,5 +105,6 @@ CREATE TABLE activity_logs (
   KEY idx_al_module  (module),
   KEY idx_al_actor   (actor_id),
   KEY idx_al_created (created_at),
+  KEY idx_al_ip_created (ip_address, created_at),
   CONSTRAINT fk_al_actor FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL
 );

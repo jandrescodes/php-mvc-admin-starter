@@ -151,7 +151,7 @@
                         <option value=""></option>
                         <?php foreach ($usersWithoutPerm as $u): ?>
                             <option value="<?= $u['id']; ?>">
-                                <?= htmlspecialchars(trim($u['name'] . ' ' . $u['first_surname'] . ' ' . ($u['second_surname'] ?? '')) . ($u['position'] ? ' — ' . $u['position'] : '')); ?>
+                                <?= htmlspecialchars(trim($u['name'] . ' ' . $u['first_surname'] . ' ' . ($u['second_surname'] ?? ''))); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>

@@ -236,4 +236,55 @@ class PasswordResetTest extends IntegrationTestCase
 
         $this->assertIsInt($count);
     }
+
+    // -------------------------------------------------------------------------
+    // recentlyRequested()
+    // -------------------------------------------------------------------------
+
+    public function test_recentlyRequested_returns_true_after_recent_create(): void
+    {
+        $this->model->create(self::ADMIN_ID, 'reset');
+
+        $this->assertTrue($this->model->recentlyRequested(self::ADMIN_ID, 'reset', 2));
+    }
+
+    public function test_recentlyRequested_returns_false_without_tokens(): void
+    {
+        $this->assertFalse($this->model->recentlyRequested(self::ADMIN_ID, 'reset', 2));
+    }
+
+    public function test_recentlyRequested_returns_false_when_token_older_than_window(): void
+    {
+        $this->model->create(self::ADMIN_ID, 'reset');
+        self::$pdo->prepare(
+            "UPDATE password_resets SET created_at = NOW() - INTERVAL 5 MINUTE WHERE user_id = ?"
+        )->execute([self::ADMIN_ID]);
+
+        $this->assertFalse($this->model->recentlyRequested(self::ADMIN_ID, 'reset', 2));
+        $this->assertTrue($this->model->recentlyRequested(self::ADMIN_ID, 'reset', 10));
+    }
+
+    public function test_recentlyRequested_distinguishes_type(): void
+    {
+        $this->model->create(self::ADMIN_ID, 'invitation');
+
+        $this->assertFalse($this->model->recentlyRequested(self::ADMIN_ID, 'reset', 2));
+        $this->assertTrue($this->model->recentlyRequested(self::ADMIN_ID, 'invitation', 2));
+    }
+
+    public function test_recentlyRequested_distinguishes_user(): void
+    {
+        $this->model->create(self::ADMIN_ID, 'reset');
+
+        $this->assertFalse($this->model->recentlyRequested(self::EDITOR_ID, 'reset', 2));
+    }
+
+    public function test_recentlyRequested_counts_used_tokens(): void
+    {
+        $this->model->create(self::ADMIN_ID, 'reset');
+        self::$pdo->prepare("UPDATE password_resets SET used_at = NOW() WHERE user_id = ?")
+            ->execute([self::ADMIN_ID]);
+
+        $this->assertTrue($this->model->recentlyRequested(self::ADMIN_ID, 'reset', 2));
+    }
 }

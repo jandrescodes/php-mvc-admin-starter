@@ -72,7 +72,7 @@ class User extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -96,7 +96,7 @@ class User extends Model
             $stmt->execute();
             return $stmt->fetch(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -164,7 +164,7 @@ class User extends Model
             }
             return false;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -191,9 +191,16 @@ class User extends Model
                     email           = :email,
                     image           = :image,
                     status          = :status,
+                    permissions_updated_at = IF(role_id <=> :new_role_id, permissions_updated_at, NOW()),
                     role_id         = :role_id
                 WHERE id = :id
             ");
+
+            // Cambiar de rol invalida la caché de permisos de la sesión del
+            // usuario; la asignación va antes de role_id porque MySQL evalúa
+            // el SET de izquierda a derecha y debe comparar con el rol anterior.
+            $newRoleId = empty($data['role_id']) ? null : (int) $data['role_id'];
+            $stmt->bindValue(':new_role_id', $newRoleId, $newRoleId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
 
             $stmt->bindParam(':name', $data['name'], PDO::PARAM_STR);
             $stmt->bindParam(':first_surname', $data['first_surname'], PDO::PARAM_STR);
@@ -235,7 +242,7 @@ class User extends Model
             }
             return false;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -269,7 +276,7 @@ class User extends Model
             $stmt->bindParam(':id', $id, PDO::PARAM_INT);
             return $stmt->execute();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -296,7 +303,7 @@ class User extends Model
             }
             return false;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -323,7 +330,7 @@ class User extends Model
             }
             return false;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -350,31 +357,6 @@ class User extends Model
         return $this->updateStatus($id, 0);
     }
 
-    /**
-     * Updates only the image of a user.
-     *
-     * @param int         $id
-     * @param string|null $image  Filename or null to clear
-     * @return bool
-     */
-    public function updateImage($id, $image)
-    {
-        try {
-            $stmt = $this->connection->prepare(
-                "UPDATE {$this->table} SET image = :image WHERE id = :id"
-            );
-            $image === null
-                ? $stmt->bindValue(':image', null, PDO::PARAM_NULL)
-                : $stmt->bindParam(':image', $image, PDO::PARAM_STR);
-
-            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-            return $stmt->execute();
-        } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
-            return false;
-        }
-    }
-
     // -------------------------------------------------------------------------
     // Permission cache invalidation
     // -------------------------------------------------------------------------
@@ -395,7 +377,7 @@ class User extends Model
             $stmt->bindParam(':id', $userId, PDO::PARAM_INT);
             return $stmt->execute();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -416,7 +398,7 @@ class User extends Model
             $stmt->execute();
             return $stmt->fetchColumn() ?: null;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return null;
         }
     }

@@ -42,7 +42,7 @@ trait UserStatsTrait
                 'pending'  => (int) $row['pending'],
             ];
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return ['total' => 0, 'active' => 0, 'inactive' => 0, 'pending' => 0];
         }
     }
@@ -66,7 +66,7 @@ trait UserStatsTrait
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -95,7 +95,7 @@ trait UserStatsTrait
                 'pending'  => (int) ($row['pending']   ?? 0),
             ];
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return ['active' => 0, 'inactive' => 0, 'pending' => 0];
         }
     }
@@ -136,7 +136,7 @@ trait UserStatsTrait
 
             return $result;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }

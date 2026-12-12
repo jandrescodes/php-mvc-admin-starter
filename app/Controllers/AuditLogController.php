@@ -124,6 +124,13 @@ class AuditLogController extends Controller
         exit;
     }
 
+    /** Un parámetro repetido (`?x[]=`) llega como array: se trata como vacío. */
+    private function queryString(string $key): string
+    {
+        $value = $_GET[$key] ?? '';
+        return is_string($value) ? trim($value) : '';
+    }
+
     /**
      * Reads and filters raw GET parameters for the audit log.
      *
@@ -132,11 +139,11 @@ class AuditLogController extends Controller
     private function rawFilters(): array
     {
         return [
-            'module'    => trim($_GET['module']    ?? ''),
-            'action'    => trim($_GET['action']    ?? ''),
-            'actor_id'  => trim($_GET['actor_id']  ?? ''),
-            'date_from' => trim($_GET['date_from'] ?? ''),
-            'date_to'   => trim($_GET['date_to']   ?? ''),
+            'module'    => $this->queryString('module'),
+            'action'    => $this->queryString('action'),
+            'actor_id'  => $this->queryString('actor_id'),
+            'date_from' => $this->queryString('date_from'),
+            'date_to'   => $this->queryString('date_to'),
         ];
     }
 

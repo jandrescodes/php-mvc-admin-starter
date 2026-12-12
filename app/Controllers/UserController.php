@@ -33,7 +33,7 @@ class UserController extends Controller
 
     public function index()
     {
-        $currentUserId = (int) ($_SESSION['user_id'] ?? 0);
+        $currentUserId = (int) Auth::id();
         $users         = $this->userModel->getAll();
 
         $usersJson = json_encode(
@@ -117,7 +117,7 @@ class UserController extends Controller
 
     public function profile()
     {
-        $userId = (int) ($_SESSION['user_id'] ?? 0);
+        $userId = (int) Auth::id();
         $user   = $this->userModel->getById($userId);
 
         if (!$user) {
@@ -126,7 +126,7 @@ class UserController extends Controller
             $this->redirect(URL . 'dashboard');
         }
 
-        $imageSrc = URL . 'uploads/users/' . htmlspecialchars(!empty($user['image']) ? $user['image'] : 'user_default.jpg');
+        $imageSrc = URL . 'uploads/users/' . (!empty($user['image']) ? $user['image'] : 'user_default.jpg');
 
         $this->render(
             'users/profile',
@@ -336,13 +336,13 @@ class UserController extends Controller
             }
         }
 
+        $imagePath = null;
         if (isset($_FILES['image']) && $_FILES['image']['error'] == 0) {
             $imagePath = $this->imageService->processImage($_FILES['image']);
-            if ($imagePath) {
-                $data['image'] = $imagePath;
-            } else {
+            if (!$imagePath) {
                 return ['success' => false, 'message' => 'Error processing image. Check format and size.', 'icon' => 'error', 'redirect' => 'create.php'];
             }
+            $data['image'] = $imagePath;
         }
 
         if ($this->userModel->create($data)) {
@@ -372,6 +372,10 @@ class UserController extends Controller
             );
             regenerateCSRFToken();
             return ['success' => true, 'message' => 'User created successfully.', 'icon' => 'success', 'redirect' => 'index.php'];
+        }
+
+        if ($imagePath) {
+            $this->imageService->deleteImage($imagePath);
         }
 
         return ['success' => false, 'message' => 'Error creating user: ' . $this->userModel->getLastError(), 'icon' => 'error', 'redirect' => 'create.php'];
@@ -487,7 +491,7 @@ class UserController extends Controller
 
     private function updateProfilePasswordAjax()
     {
-        $id      = (int) ($_SESSION['user_id'] ?? 0);
+        $id      = (int) Auth::id();
         $current = (string) ($_POST['current_password'] ?? '');
         $new     = (string) ($_POST['new_password']     ?? '');
         $confirm = (string) ($_POST['confirm_password'] ?? '');

@@ -173,10 +173,9 @@ class RoleController extends Controller
     {
         $this->csrfCheck();
 
-        $id            = filter_var($_POST['id']             ?? null, FILTER_VALIDATE_INT);
-        $currentStatus = filter_var($_POST['current_status'] ?? null, FILTER_VALIDATE_INT);
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 
-        if (!$id || $currentStatus === false) {
+        if (!$id) {
             $this->jsonResponse(['success' => false, 'message' => 'Invalid data.']);
         }
 
@@ -188,11 +187,13 @@ class RoleController extends Controller
             $this->jsonResponse(['success' => false, 'message' => 'Only administrators can modify a system role.']);
         }
 
-        if ($currentStatus == 1 && $this->roleModel->countUsers($id) > 0) {
+        $currentStatus = (int) $role['status'];
+
+        if ($currentStatus === 1 && $this->roleModel->countUsers($id) > 0) {
             $this->jsonResponse(['success' => false, 'message' => 'Cannot deactivate this role because it has assigned users.']);
         }
 
-        $newStatus = $currentStatus == 1 ? 0 : 1;
+        $newStatus = $currentStatus === 1 ? 0 : 1;
 
         if ($this->roleModel->updateStatus($id, $newStatus)) {
             $label = $newStatus == 1 ? 'activated' : 'deactivated';

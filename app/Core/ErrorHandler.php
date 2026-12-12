@@ -69,6 +69,20 @@ final class ErrorHandler
         exit;
     }
 
+    /**
+     * Manejador global de excepciones no capturadas: registra el detalle y responde 500 genérico.
+     */
+    public static function handleUncaught(\Throwable $e): void
+    {
+        self::serverError(sprintf(
+            '%s: %s in %s:%d',
+            get_class($e),
+            $e->getMessage(),
+            $e->getFile(),
+            $e->getLine()
+        ));
+    }
+
     private static function isAjax(): bool
     {
         return ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';

@@ -77,26 +77,4 @@ abstract class Controller
             }
         }
     }
-
-    public function param($key, $default = null)
-    {
-        $value = $_POST[$key] ?? $_GET[$key] ?? $default;
-        return is_string($value) ? trim($value) : $value;
-    }
-
-    protected function requireLogin()
-    {
-        if (!\App\Core\Auth::check()) {
-            $this->redirect(URL . 'login');
-        }
-    }
-
-    protected function requirePermission($permission)
-    {
-        $this->requireLogin();
-
-        if (!\App\Core\Auth::hasPermission($permission)) {
-            \App\Core\ErrorHandler::forbidden();
-        }
-    }
 }

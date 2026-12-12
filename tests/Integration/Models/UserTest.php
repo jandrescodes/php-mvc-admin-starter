@@ -173,6 +173,34 @@ class UserTest extends IntegrationTestCase
     // Update
     // -------------------------------------------------------------------------
 
+    public function test_findByDocumentNumber_returnsUserWhenNumberIsUnique(): void
+    {
+        $user = $this->model->findByDocumentNumber('00000002');
+
+        $this->assertIsArray($user);
+        $this->assertSame('user@test.com', $user['email']);
+    }
+
+    public function test_findByDocumentNumber_returnsFalseWhenTwoTypesShareTheNumber(): void
+    {
+        $this->model->create([
+            'name'            => 'Dup',
+            'first_surname'   => 'Number',
+            'second_surname'  => null,
+            'document_type'   => 'CE',
+            'document_number' => '00000002',
+            'address'         => null,
+            'phone'           => null,
+            'email'           => 'dup-doc@test.com',
+            'password'        => 'password123',
+            'image'           => null,
+            'status'          => 1,
+            'role_id'         => 2,
+        ]);
+
+        $this->assertFalse($this->model->findByDocumentNumber('00000002'));
+    }
+
     public function test_update_modifies_persisted_fields(): void
     {
         $result = $this->model->update(2, [
@@ -215,6 +243,32 @@ class UserTest extends IntegrationTestCase
         $this->assertSame(1, (int) $this->model->getById(2)['role_id']);
     }
 
+    public function test_update_bumps_permissions_timestamp_only_when_role_changes(): void
+    {
+        $data = [
+            'name'            => 'Normal',
+            'first_surname'   => 'User',
+            'second_surname'  => null,
+            'document_type'   => 'DNI',
+            'document_number' => '00000002',
+            'address'         => null,
+            'phone'           => null,
+            'email'           => 'user@test.com',
+            'image'           => null,
+            'role_id'         => (int) $this->model->getById(2)['role_id'],
+            'status'          => 1,
+        ];
+        $old = '2000-01-01 00:00:00';
+
+        self::$pdo->exec("UPDATE users SET permissions_updated_at = '{$old}' WHERE id = 2");
+        $this->assertTrue($this->model->update(2, $data));
+        $this->assertSame($old, $this->model->getPermissionsTimestamp(2), 'mismo rol no invalida la caché');
+
+        $data['role_id'] = 1;
+        $this->assertTrue($this->model->update(2, $data));
+        $this->assertGreaterThan($old, $this->model->getPermissionsTimestamp(2), 'cambio de rol invalida la caché');
+    }
+
     public function test_update_with_valid_role_id_persists(): void
     {
         // role_id is NOT NULL — updates must always supply a valid role id.
@@ -239,10 +293,10 @@ class UserTest extends IntegrationTestCase
     public function test_update_status_changes_active_flag(): void
     {
         $this->assertTrue($this->model->updateStatus(2, 0));
-        $this->assertSame('0', (string) $this->model->getStatusById(2));
+        $this->assertSame('0', (string) $this->model->getById(2)['status']);
 
         $this->assertTrue($this->model->updateStatus(2, 1));
-        $this->assertSame('1', (string) $this->model->getStatusById(2));
+        $this->assertSame('1', (string) $this->model->getById(2)['status']);
     }
 
     // -------------------------------------------------------------------------

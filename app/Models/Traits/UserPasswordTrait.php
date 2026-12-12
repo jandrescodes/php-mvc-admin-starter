@@ -38,7 +38,7 @@ trait UserPasswordTrait
             $hash = $stmt->fetchColumn();
             return password_verify($currentPassword, $hash);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -58,7 +58,7 @@ trait UserPasswordTrait
             $stmt->execute();
             return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return null;
         }
     }
@@ -94,7 +94,7 @@ trait UserPasswordTrait
             }
             return $result;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -124,7 +124,7 @@ trait UserPasswordTrait
             $stmt->bindParam(':id', $userId, PDO::PARAM_INT);
             return $stmt->execute();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -151,7 +151,7 @@ trait UserPasswordTrait
             $stmt->execute();
             return $stmt->fetch(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -173,7 +173,7 @@ trait UserPasswordTrait
             $stmt->bindParam(':id', $userId, PDO::PARAM_INT);
             return $stmt->execute();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }

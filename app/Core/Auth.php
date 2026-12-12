@@ -87,8 +87,7 @@ final class Auth
         $_SESSION['user_id']          = $user['id'];
         $_SESSION['user_name']        = $user['name'] . ' ' . $user['first_surname'];
         $_SESSION['user_email']       = $user['email'];
-        $_SESSION['user_is_admin']    = (bool) ($user['role_is_system'] ?? false);
-        $_SESSION['user_role']        = $user['role_name'] ?? '';
+        self::syncRoleSession($user);
         $_SESSION['user_image']       = $user['image'] ?? 'user_default.jpg';
         $_SESSION['authenticated']    = true;
         $_SESSION['last_access']      = time();
@@ -272,9 +271,21 @@ final class Auth
         $userModel = new User();
         $user = $userId > 0 ? $userModel->getById($userId) : false;
         if ($user) {
+            self::syncRoleSession($user);
             $_SESSION['user_permissions'] = self::buildPermNames($user);
             $_SESSION['permissions_ts']   = $userModel->getPermissionsTimestamp($userId) ?: date('Y-m-d H:i:s');
         }
+    }
+
+    /**
+     * Copia a la sesión el rol vigente del usuario. Se reaplica al recargar la
+     * caché de permisos para que un admin degradado pierda `isAdmin()` sin
+     * volver a iniciar sesión.
+     */
+    private static function syncRoleSession(array $user): void
+    {
+        $_SESSION['user_is_admin'] = (bool) ($user['role_is_system'] ?? false);
+        $_SESSION['user_role']     = $user['role_name'] ?? '';
     }
 
     // -------------------------------------------------------------------------
@@ -299,6 +310,7 @@ final class Auth
         if ($dbTimestamp && (!$sessionTs || $dbTimestamp > $sessionTs)) {
             $user = $userModel->getById($userId);
             if ($user) {
+                self::syncRoleSession($user);
                 $_SESSION['user_permissions'] = self::buildPermNames($user);
             }
             $_SESSION['permissions_ts'] = $dbTimestamp;

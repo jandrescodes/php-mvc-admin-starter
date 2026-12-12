@@ -250,6 +250,17 @@ class ActivityLogTest extends IntegrationTestCase
         $this->assertSame(2, $this->model->countToday());
     }
 
+    public function test_countToday_excludes_entries_from_yesterday(): void
+    {
+        $this->model->create(array_merge($this->baseData, ['description' => 'zz_counttoday_today']));
+        $id = $this->model->create(array_merge($this->baseData, ['description' => 'zz_counttoday_yesterday']));
+        self::$pdo->exec(
+            "UPDATE activity_logs SET created_at = CURDATE() - INTERVAL 1 SECOND WHERE id = {$id}"
+        );
+
+        $this->assertSame(1, $this->model->countToday());
+    }
+
     // -------------------------------------------------------------------------
     // purgeOlderThan()
     // -------------------------------------------------------------------------

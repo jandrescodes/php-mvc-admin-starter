@@ -51,7 +51,6 @@ return [
     ['method' => 'POST', 'path' => '/permissions/toggle-status',    'controller' => 'Permission@toggleStatus',    'middleware' => ['auth', 'perm:permissions']],
     ['method' => 'POST', 'path' => '/permissions/assign-user',      'controller' => 'Permission@assignUser',      'middleware' => ['auth', 'perm:permissions']],
     ['method' => 'POST', 'path' => '/permissions/revoke-user',      'controller' => 'Permission@revokeUser',      'middleware' => ['auth', 'perm:permissions']],
-    ['method' => 'GET',  'path' => '/permissions/get-users-without', 'controller' => 'Permission@getUsersWithout', 'middleware' => ['auth', 'perm:permissions']],
     ['method' => 'POST', 'path' => '/permissions/check-name',        'controller' => 'Permission@checkName',       'middleware' => ['auth', 'perm:permissions']],
 
     // Roles

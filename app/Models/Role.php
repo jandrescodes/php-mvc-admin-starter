@@ -41,7 +41,7 @@ class Role extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -62,7 +62,7 @@ class Role extends Model
             $stmt->execute();
             return $stmt->fetch(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -98,9 +98,11 @@ class Role extends Model
             }
             return false;
         } catch (PDOException $e) {
-            $this->lastError = $e->getCode() == 23000
-                ? 'A role with this name already exists.'
-                : $e->getMessage();
+            if ($e->getCode() == 23000) {
+                $this->lastError = 'A role with this name already exists.';
+            } else {
+                $this->failFromException($e);
+            }
             return false;
         }
     }
@@ -138,9 +140,11 @@ class Role extends Model
             }
             return false;
         } catch (PDOException $e) {
-            $this->lastError = $e->getCode() == 23000
-                ? 'A role with this name already exists.'
-                : $e->getMessage();
+            if ($e->getCode() == 23000) {
+                $this->lastError = 'A role with this name already exists.';
+            } else {
+                $this->failFromException($e);
+            }
             return false;
         }
     }
@@ -167,7 +171,7 @@ class Role extends Model
             }
             return false;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -197,7 +201,7 @@ class Role extends Model
             $stmt->execute();
             return $stmt->fetchColumn() > 0;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -218,7 +222,7 @@ class Role extends Model
             $stmt->execute();
             return (int) $stmt->fetchColumn();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return 0;
         }
     }
@@ -246,7 +250,7 @@ class Role extends Model
                 'inactive' => (int) $row['inactive'],
             ];
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return ['total' => 0, 'active' => 0, 'inactive' => 0];
         }
     }
@@ -268,7 +272,7 @@ class Role extends Model
             $stmt->execute();
             return array_column($stmt->fetchAll(PDO::FETCH_ASSOC), 'permission_id');
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -288,7 +292,7 @@ class Role extends Model
             }
             return $byRole;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -313,7 +317,7 @@ class Role extends Model
             $stmt->execute();
             return array_column($stmt->fetchAll(PDO::FETCH_ASSOC), 'name');
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -366,7 +370,7 @@ class Role extends Model
             return true;
         } catch (PDOException $e) {
             $this->connection->rollBack();
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -388,7 +392,7 @@ class Role extends Model
             $stmt->execute();
             return array_column($stmt->fetchAll(PDO::FETCH_ASSOC), 'id');
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -407,7 +411,7 @@ class Role extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }

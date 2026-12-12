@@ -98,6 +98,26 @@ class AuthIntegrationTest extends IntegrationTestCase
         $this->assertContains('*', $_SESSION['user_permissions']);
     }
 
+    public function test_refresh_drops_admin_flag_when_role_is_no_longer_system(): void
+    {
+        // Admin degradado al rol no-sistema (Editor, id=2) tras abrir su sesión.
+        self::$pdo->exec("UPDATE users SET role_id = 2 WHERE id = 1");
+        $this->userModel->updatePermissionsTimestamp(1);
+        $dbTs = $this->userModel->getPermissionsTimestamp(1);
+
+        $_SESSION['user_id']          = 1;
+        $_SESSION['user_permissions'] = ['*'];
+        $_SESSION['user_is_admin']    = true;
+        $_SESSION['user_role']        = 'Administrator';
+        $_SESSION['permissions_ts']   = date('Y-m-d H:i:s', strtotime($dbTs) - 1);
+
+        Auth::refreshPermissionsIfStale();
+
+        $this->assertFalse(Auth::isAdmin());
+        $this->assertSame('Editor', $_SESSION['user_role']);
+        $this->assertNotContains('*', $_SESSION['user_permissions']);
+    }
+
     // -------------------------------------------------------------------------
     // refreshPermissionsIfStale() — UNION direct + role permissions
     // -------------------------------------------------------------------------

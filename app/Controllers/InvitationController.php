@@ -55,9 +55,6 @@ class InvitationController extends Controller
         }
 
         $pwErrors = $this->userModel->validateNewPassword($password, $confirm);
-        if (empty($pwErrors) && strlen($password) < 8) {
-            $pwErrors[] = 'Password must be at least 8 characters.';
-        }
         if (!empty($pwErrors)) {
             $_SESSION['message'] = $pwErrors[0];
             $_SESSION['icon']    = 'error';

@@ -17,70 +17,6 @@ use PDOException;
 trait UserAuthTrait
 {
     // -------------------------------------------------------------------------
-    // Login
-    // -------------------------------------------------------------------------
-
-    /**
-     * Verifies login credentials by email.
-     *
-     * @param string $email
-     * @param string $password
-     * @return array|false  User row on success, false otherwise
-     */
-    public function loginByEmail($email, $password)
-    {
-        try {
-            $stmt = $this->connection->prepare("
-                SELECT u.*, r.name AS role_name, r.is_system AS role_is_system
-                FROM {$this->table} u
-                LEFT JOIN roles r ON u.role_id = r.id
-                WHERE u.email = :email
-            ");
-            $stmt->bindParam(':email', $email, PDO::PARAM_STR);
-            $stmt->execute();
-            $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if ($user && password_verify($password, $user['password'])) {
-                return $user;
-            }
-            return false;
-        } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
-            return false;
-        }
-    }
-
-    /**
-     * Verifies login credentials by document number.
-     *
-     * @param string $documentNumber
-     * @param string $password
-     * @return array|false
-     */
-    public function loginByDocumentNumber($documentNumber, $password)
-    {
-        try {
-            $stmt = $this->connection->prepare("
-                SELECT u.*, r.name AS role_name, r.is_system AS role_is_system
-                FROM {$this->table} u
-                LEFT JOIN roles r ON u.role_id = r.id
-                WHERE u.document_number = :document_number
-            ");
-            $stmt->bindParam(':document_number', $documentNumber, PDO::PARAM_STR);
-            $stmt->execute();
-            $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if ($user && password_verify($password, $user['password'])) {
-                return $user;
-            }
-            return false;
-        } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
-            return false;
-        }
-    }
-
-    // -------------------------------------------------------------------------
     // Lookup (no password check)
     // -------------------------------------------------------------------------
 
@@ -105,13 +41,17 @@ trait UserAuthTrait
             $stmt->execute();
             return $stmt->fetch(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
 
     /**
      * Returns a user row by document number without verifying the password.
+     *
+     * El número es único solo junto con el tipo de documento: si dos cuentas
+     * comparten número, no se adivina cuál es (devuelve false) para no
+     * autenticar ni bloquear a la cuenta equivocada; esas cuentas entran por email.
      *
      * @param  string $documentNumber
      * @return array|false
@@ -124,13 +64,14 @@ trait UserAuthTrait
                 FROM {$this->table} u
                 LEFT JOIN roles r ON u.role_id = r.id
                 WHERE u.document_number = :document_number
-                LIMIT 1
+                LIMIT 2
             ");
             $stmt->bindParam(':document_number', $documentNumber, PDO::PARAM_STR);
             $stmt->execute();
-            return $stmt->fetch(PDO::FETCH_ASSOC);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            return count($rows) === 1 ? $rows[0] : false;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -164,50 +105,8 @@ trait UserAuthTrait
             $stmt->execute();
             return $stmt->fetchColumn() > 0;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
-        }
-    }
-
-    /**
-     * Returns the status of a user identified by email.
-     *
-     * @param string $email
-     * @return int|null
-     */
-    public function getStatusByEmail($email)
-    {
-        try {
-            $stmt = $this->connection->prepare(
-                "SELECT status FROM {$this->table} WHERE email = :email"
-            );
-            $stmt->bindParam(':email', $email, PDO::PARAM_STR);
-            $stmt->execute();
-            return $stmt->fetchColumn();
-        } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
-            return null;
-        }
-    }
-
-    /**
-     * Returns the status of a user by ID.
-     *
-     * @param int $id
-     * @return int|null
-     */
-    public function getStatusById($id)
-    {
-        try {
-            $stmt = $this->connection->prepare(
-                "SELECT status FROM {$this->table} WHERE id = :id"
-            );
-            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-            $stmt->execute();
-            return $stmt->fetchColumn();
-        } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
-            return null;
         }
     }
 
@@ -227,50 +126,8 @@ trait UserAuthTrait
             $stmt->execute();
             return $stmt->fetchColumn();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return null;
-        }
-    }
-
-    /**
-     * Returns a user ID by document number.
-     *
-     * @param string $documentNumber
-     * @return int|null
-     */
-    public function getIdByDocumentNumber($documentNumber)
-    {
-        try {
-            $stmt = $this->connection->prepare(
-                "SELECT id FROM {$this->table} WHERE document_number = :document_number"
-            );
-            $stmt->bindParam(':document_number', $documentNumber, PDO::PARAM_STR);
-            $stmt->execute();
-            return $stmt->fetchColumn();
-        } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
-            return null;
-        }
-    }
-
-    /**
-     * Checks whether a document number is already registered.
-     *
-     * @param string $documentNumber
-     * @return bool
-     */
-    public function documentNumberExists($documentNumber)
-    {
-        try {
-            $stmt = $this->connection->prepare(
-                "SELECT COUNT(*) FROM {$this->table} WHERE document_number = :document_number"
-            );
-            $stmt->bindParam(':document_number', $documentNumber, PDO::PARAM_STR);
-            $stmt->execute();
-            return $stmt->fetchColumn() > 0;
-        } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
-            return false;
         }
     }
 
@@ -306,7 +163,7 @@ trait UserAuthTrait
             $stmt->execute();
             return $stmt->fetchColumn() > 0;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -353,7 +210,7 @@ trait UserAuthTrait
             $stmt2->execute();
             return $stmt2->fetch(PDO::FETCH_ASSOC) ?: [];
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -375,7 +232,7 @@ trait UserAuthTrait
             $stmt->bindParam(':id', $userId, PDO::PARAM_INT);
             $stmt->execute();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
         }
     }
 
@@ -396,7 +253,7 @@ trait UserAuthTrait
             $stmt->bindParam(':id', $userId, PDO::PARAM_INT);
             return $stmt->execute();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -432,7 +289,7 @@ trait UserAuthTrait
                 'remaining_seconds' => $remaining,
             ];
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return ['locked' => false, 'remaining_seconds' => 0];
         }
     }

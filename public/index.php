@@ -20,6 +20,9 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once dirname(__DIR__) . '/app/Config/config.php';
 
+// Cualquier excepción sin capturar termina en la vista 500 (o JSON), sin detalle al cliente.
+set_exception_handler([App\Core\ErrorHandler::class, 'handleUncaught']);
+
 // Initialize and dispatch the request
 $router = new App\Core\Router();
 $router->dispatch($_SERVER['REQUEST_URI']);

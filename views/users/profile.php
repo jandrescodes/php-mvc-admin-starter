@@ -26,7 +26,7 @@
                         <div class="text-center">
                             <img id="sidebar-avatar"
                                 class="rounded-circle img-thumbnail user-avatar-circle-sm"
-                                src="<?= $imageSrc; ?>"
+                                src="<?= htmlspecialchars($imageSrc); ?>"
                                 alt="Profile photo">
                         </div>
                         <h2 class="fs-4 text-center mt-2">
@@ -94,7 +94,7 @@
                                             <div class="row align-items-center g-3">
                                                 <div class="col-md-5 text-center">
                                                     <img id="preview-image"
-                                                        src="<?= $imageSrc; ?>"
+                                                        src="<?= htmlspecialchars($imageSrc); ?>"
                                                         class="rounded-circle img-thumbnail user-avatar-circle-md"
                                                         alt="Preview of the profile photo">
                                                 </div>

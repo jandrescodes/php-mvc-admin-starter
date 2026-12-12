@@ -62,6 +62,39 @@ class PasswordReset extends Model
     }
 
     /**
+     * Indica si el usuario ya generó un token de ese tipo en los últimos
+     * $minutes minutos, usado o no: un token consumido o invalidado por uno
+     * nuevo sigue contando, así el límite no se salta pidiendo otro enlace.
+     * Compara con el reloj de la BD, igual que created_at.
+     *
+     * @param  int    $userId
+     * @param  string $type     'reset' | 'invitation'
+     * @param  int    $minutes
+     * @return bool
+     */
+    public function recentlyRequested(int $userId, string $type, int $minutes): bool
+    {
+        try {
+            $stmt = $this->connection->prepare(
+                "SELECT 1 FROM {$this->table}
+                 WHERE user_id    = :user_id
+                   AND type       = :type
+                   AND created_at >= NOW() - INTERVAL :minutes MINUTE
+                 LIMIT 1"
+            );
+            $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+            $stmt->bindValue(':type', $type, PDO::PARAM_STR);
+            $stmt->bindValue(':minutes', $minutes, PDO::PARAM_INT);
+            $stmt->execute();
+
+            return $stmt->fetchColumn() !== false;
+        } catch (PDOException $e) {
+            $this->failFromException($e);
+            return false;
+        }
+    }
+
+    /**
      * Looks up a valid (non-expired, non-used) token row matching the given
      * raw token and type.
      *
@@ -88,7 +121,7 @@ class PasswordReset extends Model
 
             return $stmt->fetch(PDO::FETCH_ASSOC) ?: false;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -110,7 +143,7 @@ class PasswordReset extends Model
             $stmt->bindParam(':id', $id, PDO::PARAM_INT);
             return $stmt->execute();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -132,7 +165,7 @@ class PasswordReset extends Model
             $stmt->execute();
             return (int) $stmt->fetchColumn();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return 0;
         }
     }
@@ -153,7 +186,7 @@ class PasswordReset extends Model
             $stmt->execute();
             return (int) $stmt->fetchColumn();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return 0;
         }
     }
@@ -196,7 +229,7 @@ class PasswordReset extends Model
             $stmt->execute();
         } catch (PDOException $e) {
             // Non-fatal: log and continue; the new token will still be created.
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
         }
     }
 }

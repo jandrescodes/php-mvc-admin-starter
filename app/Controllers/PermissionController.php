@@ -173,18 +173,29 @@ class PermissionController extends Controller
     {
         $this->csrfCheck();
 
-        $id            = filter_var($_POST['id']             ?? null, FILTER_VALIDATE_INT);
-        $currentStatus = filter_var($_POST['current_status'] ?? null, FILTER_VALIDATE_INT);
+        $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT);
 
-        if (!$id || $currentStatus === false) {
+        if (!$id) {
             $this->jsonResponse(['success' => false, 'message' => 'Invalid data.']);
         }
 
-        if ($currentStatus == 1 && $this->permissionModel->countUsers($id) > 0) {
+        // Activar/desactivar cambia los permisos efectivos de usuarios y roles: solo un administrador.
+        if (!Auth::isAdmin()) {
+            $this->jsonResponse(['success' => false, 'message' => 'Only administrators can activate or deactivate a permission.']);
+        }
+
+        $permission = $this->permissionModel->getById($id);
+        if (!$permission) {
+            $this->jsonResponse(['success' => false, 'message' => 'Permission not found.']);
+        }
+
+        $currentStatus = (int) $permission['status'];
+
+        if ($currentStatus === 1 && $this->permissionModel->countUsers($id) > 0) {
             $this->jsonResponse(['success' => false, 'message' => 'Cannot deactivate this permission because it has assigned users.']);
         }
 
-        $newStatus = $currentStatus == 1 ? 0 : 1;
+        $newStatus = $currentStatus === 1 ? 0 : 1;
 
         if ($this->permissionModel->updateStatus($id, $newStatus)) {
             $label = $newStatus == 1 ? 'activated' : 'deactivated';
@@ -277,16 +288,6 @@ class PermissionController extends Controller
         }
 
         $this->jsonResponse(['success' => (bool) $ok, 'message' => $ok ? 'Permission revoked successfully.' : 'Error revoking permission.']);
-    }
-
-    public function getUsersWithout()
-    {
-        $permissionId = filter_var($_GET['permission_id'] ?? 0, FILTER_VALIDATE_INT);
-        if (!$permissionId) {
-            $this->jsonResponse([]);
-        }
-
-        $this->jsonResponse($this->permissionModel->getUsersWithoutFormatted($permissionId));
     }
 
     // -------------------------------------------------------------------------

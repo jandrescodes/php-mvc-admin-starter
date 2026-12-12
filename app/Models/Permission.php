@@ -45,7 +45,7 @@ class Permission extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -71,7 +71,7 @@ class Permission extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -92,7 +92,7 @@ class Permission extends Model
             $stmt->execute();
             return $stmt->fetch(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -132,7 +132,7 @@ class Permission extends Model
             if ($e->getCode() == 23000) {
                 $this->lastError = 'A permission with this name already exists.';
             } else {
-                $this->lastError = $e->getMessage();
+                $this->failFromException($e);
             }
             return false;
         }
@@ -175,7 +175,7 @@ class Permission extends Model
             if ($e->getCode() == 23000) {
                 $this->lastError = 'A permission with this name already exists.';
             } else {
-                $this->lastError = $e->getMessage();
+                $this->failFromException($e);
             }
             return false;
         }
@@ -190,21 +190,45 @@ class Permission extends Model
      */
     public function updateStatus($id, $status)
     {
+        $ownsTransaction = false;
+
         try {
+            if (!$this->connection->inTransaction()) {
+                $this->connection->beginTransaction();
+                $ownsTransaction = true;
+            }
+
             $stmt = $this->connection->prepare(
                 "UPDATE {$this->table} SET status = :status WHERE id = :id"
             );
-            $stmt->bindParam(':status', $status, PDO::PARAM_INT);
-            $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+            $stmt->bindValue(':status', $status, PDO::PARAM_INT);
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+            $stmt->execute();
 
-            if ($stmt->execute()) {
-                DashboardCache::forget('perm_stats');
-                DashboardCache::forget('top_permissions');
-                return true;
+            // Quien lo tiene directo o por rol gana/pierde el permiso efectivo (Role filtra status = 1):
+            // sus sesiones deben refrescar la caché en la siguiente petición.
+            $touch = $this->connection->prepare(
+                "UPDATE users u
+                 SET u.permissions_updated_at = NOW()
+                 WHERE u.id IN (SELECT up.user_id FROM user_permissions up WHERE up.permission_id = :direct)
+                    OR u.role_id IN (SELECT rp.role_id FROM role_permissions rp WHERE rp.permission_id = :viarole)"
+            );
+            $touch->bindValue(':direct', $id, PDO::PARAM_INT);
+            $touch->bindValue(':viarole', $id, PDO::PARAM_INT);
+            $touch->execute();
+
+            if ($ownsTransaction) {
+                $this->connection->commit();
             }
-            return false;
+
+            DashboardCache::forget('perm_stats');
+            DashboardCache::forget('top_permissions');
+            return true;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            if ($ownsTransaction) {
+                $this->connection->rollBack();
+            }
+            $this->failFromException($e);
             return false;
         }
     }
@@ -232,7 +256,7 @@ class Permission extends Model
             $stmt->execute();
             return $stmt->fetchColumn() > 0;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -253,7 +277,7 @@ class Permission extends Model
             $stmt->execute();
             return $stmt->fetchColumn();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return 0;
         }
     }
@@ -280,7 +304,7 @@ class Permission extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -307,29 +331,9 @@ class Permission extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
-    }
-
-    /**
-     * Usuarios sin este permiso, en formato {id, text} para el selector de asignación.
-     *
-     * @param int $permissionId
-     * @return array  [['id' => int, 'text' => string], ...]
-     */
-    public function getUsersWithoutFormatted(int $permissionId): array
-    {
-        $result = [];
-        foreach ($this->getUsersWithoutPermission($permissionId) as $u) {
-            $parts = [$u['name'], $u['first_surname']];
-            if (!empty($u['second_surname'])) {
-                $parts[] = $u['second_surname'];
-            }
-            $name     = htmlspecialchars(trim(implode(' ', $parts)), ENT_QUOTES, 'UTF-8');
-            $result[] = ['id' => (int) $u['id'], 'text' => $name];
-        }
-        return $result;
     }
 
     /**
@@ -368,7 +372,7 @@ class Permission extends Model
                 'most_used' => $mostUsed,
             ];
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return ['total' => 0, 'active' => 0, 'inactive' => 0, 'most_used' => []];
         }
     }
@@ -402,7 +406,7 @@ class Permission extends Model
                 ];
             }, $stmt->fetchAll(PDO::FETCH_ASSOC));
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -422,7 +426,7 @@ class Permission extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -443,7 +447,7 @@ class Permission extends Model
             $stmt->execute();
             return array_column($stmt->fetchAll(PDO::FETCH_ASSOC), 'permission_id');
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -467,7 +471,7 @@ class Permission extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -508,7 +512,7 @@ class Permission extends Model
             return array_column($this->getByUserId($userId), 'name');
         } catch (PDOException $e) {
             $this->connection->rollBack();
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -537,7 +541,7 @@ class Permission extends Model
             $stmt->bindParam(':pid', $permissionId, PDO::PARAM_INT);
             return $stmt->execute();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -556,7 +560,7 @@ class Permission extends Model
             $stmt->execute();
             return true;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }

@@ -58,7 +58,7 @@ class ActivityLog extends Model
 
             return (int) $this->connection->lastInsertId();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -135,7 +135,7 @@ class ActivityLog extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -157,7 +157,7 @@ class ActivityLog extends Model
             $stmt->execute();
             return (int) $stmt->fetchColumn();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return 0;
         }
     }
@@ -176,7 +176,7 @@ class ActivityLog extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_COLUMN);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -195,7 +195,7 @@ class ActivityLog extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_COLUMN);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -217,13 +217,13 @@ class ActivityLog extends Model
             $stmt->execute();
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
 
     /**
-     * Returns the count of log entries created today (UTC).
+     * Returns the count of log entries created today (DB server clock).
      *
      * @return int
      */
@@ -232,12 +232,13 @@ class ActivityLog extends Model
         try {
             $stmt = $this->connection->prepare(
                 "SELECT COUNT(*) FROM {$this->tabla}
-                 WHERE DATE(created_at) = CURDATE()"
+                 WHERE created_at >= CURDATE()
+                   AND created_at < CURDATE() + INTERVAL 1 DAY"
             );
             $stmt->execute();
             return (int) $stmt->fetchColumn();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return 0;
         }
     }
@@ -260,7 +261,7 @@ class ActivityLog extends Model
             $stmt->execute([':days' => $days]);
             return $stmt->rowCount();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return 0;
         }
     }

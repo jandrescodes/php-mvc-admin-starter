@@ -24,7 +24,10 @@ abstract class Model
     /** @var string  Override in each model: protected $table = 'table_name'; */
     protected $table = '';
 
-    /** @var string  Last PDO error message */
+    /** Mensaje público ante un fallo interno; el detalle va solo a error_log. */
+    public const GENERIC_ERROR = 'An unexpected error occurred. Please try again.';
+
+    /** @var string  Last error message safe to show the client (business rule or generic) */
     protected $lastError = '';
 
     public function __construct()
@@ -38,12 +41,17 @@ abstract class Model
 
     protected function getConnection()
     {
-        try {
-            return Connection::getInstance()->getConnection();
-        } catch (Throwable $e) {
-            $this->lastError = $e->getMessage();
-            die('Database connection failed: ' . $e->getMessage());
-        }
+        return Connection::getInstance()->getConnection();
+    }
+
+    /**
+     * Registra un fallo interno: el detalle (SQL, texto de PDO) solo va a error_log y
+     * lastError queda con un mensaje genérico apto para el cliente.
+     */
+    protected function failFromException(Throwable $e): void
+    {
+        error_log(sprintf('%s: %s', get_debug_type($this), $e->getMessage()));
+        $this->lastError = self::GENERIC_ERROR;
     }
 
     // -------------------------------------------------------------------------
@@ -66,7 +74,7 @@ abstract class Model
             $stmt->execute();
             return $stmt->fetch(\PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -83,7 +91,7 @@ abstract class Model
             $stmt->execute();
             return $stmt->fetchAll(\PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return [];
         }
     }
@@ -106,7 +114,7 @@ abstract class Model
             $stmt->execute(array_values($data));
             return (int) $this->connection->lastInsertId();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return 0;
         }
     }
@@ -129,7 +137,7 @@ abstract class Model
             );
             return $stmt->execute($values);
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -149,7 +157,7 @@ abstract class Model
             $stmt->bindParam(':id', $id, \PDO::PARAM_INT);
             return $stmt->execute();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return false;
         }
     }
@@ -172,7 +180,7 @@ abstract class Model
             $stmt->execute($params);
             return $stmt;
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             throw $e;
         }
     }
@@ -187,7 +195,7 @@ abstract class Model
         try {
             return (int) $this->connection->lastInsertId();
         } catch (PDOException $e) {
-            $this->lastError = $e->getMessage();
+            $this->failFromException($e);
             return 0;
         }
     }
