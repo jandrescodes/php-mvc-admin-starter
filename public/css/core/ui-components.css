@@ -165,19 +165,36 @@
     color: inherit;
 }
 
+/* Los ítems de un submenú se sangran un nivel respecto a los del primer nivel. */
+.app-sidebar .nav-treeview > .nav-item > .nav-link {
+    padding-left: 2rem;
+}
+
+/* En móvil el pie queda centrado (la versión va oculta bajo 576px). */
+@media (max-width: 576px) {
+    .app-footer {
+        text-align: center;
+    }
+}
+
 /* Área táctil mínima de 44px (WCAG 2.5.5/2.5.8) en móvil: AdminLTE deja los .btn-sm y los
    .btn-group-sm en ~31px y los .btn normales en ~38px. Los .small-box-footer no son .btn y conservan el estilo de AdminLTE. */
 @media (max-width: 576px) {
     .btn,
     .btn-tool,
     .page-link,
-    .app-header .nav-link,
-    .app-sidebar .nav-link {
+    .app-header .nav-link {
         min-height: 44px;
         min-width: 44px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+    }
+
+    /* El menú lateral conserva el display:flex y la alineación a la izquierda de AdminLTE
+       (con inline-flex + centrado los ítems quedaban centrados y la flecha pegada al texto). */
+    .app-sidebar .sidebar-menu .nav-link {
+        min-height: 44px;
     }
 
     .form-control,
