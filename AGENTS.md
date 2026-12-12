@@ -10,7 +10,7 @@ PHP MVC admin starter, product name **Gridge** (the repo and package keep `php-m
 control. AdminLTE 4 / Bootstrap 5.3 without jQuery (released as `4.0.0`; the `3.x` tags are AdminLTE 3,
 migration spec in `specs/001-adminlte-migration/`), PDO/MySQL, Composer native
 PSR-4 autoloading. Pure PHP, **no build process** (no Makefile, no bundler — frontend assets are static files in
-`public/`, copied from npm/Composer by `npm run assets`). Current release tag: `4.2.0`.
+`public/`, copied from npm/Composer by `npm run assets`). Current release tag: `4.2.1`.
 
 ## Setup
 

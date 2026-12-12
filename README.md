@@ -8,7 +8,7 @@
 **A PHP MVC admin starter: authentication, users, roles and permissions, ready to build on.**
 
 [![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-blue)](https://php.net)
-[![Version](https://img.shields.io/badge/version-4.2.0-green)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.2.1-green)](CHANGELOG.md)
 [![Tests](https://github.com/jandrescodes/php-mvc-admin-starter/actions/workflows/tests.yml/badge.svg)](https://github.com/jandrescodes/php-mvc-admin-starter/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -112,7 +112,7 @@ DB_CHARSET=utf8mb4
 APP_URL=http://localhost/php-mvc-admin-starter/public
 TIMEZONE=America/La_Paz
 DEBUG=false
-APP_VERSION=4.2.0
+APP_VERSION=4.2.1
 
 # Dashboard cache TTL in seconds (0 to disable)
 DASHBOARD_CACHE_TTL=300

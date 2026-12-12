@@ -7,8 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-12-11
+
+Dependency security update (PHPMailer) and frontend library patch bumps.
+
+### Security
+
+- PHPMailer 7.2.0 → 7.4.1, which fixes eight advisories: header injection through attachment names, address names, DKIM parameters and MIME sub-parts, an SMTP input-buffer issue, malformed punycoded addresses and a `html2text()` regex problem.
+
 ### Changed
 
+- phpstan 2.3.5 → 2.4.0 and phpdotenv 5.8.0 → 5.8.1.
 - AdminLTE 4.10.1 → 4.10.4 and SweetAlert2 11.26.25 → 11.26.26 (copied to `public/`; the other AdminLTE-aligned libraries are unchanged).
 
 ## [4.2.0] - 2026-12-11
@@ -1073,7 +1082,8 @@ If upgrading from 3.0.x, follow these steps:
 - SQL injection protection with prepared statements
 - XSS prevention with input sanitization
 
-[Unreleased]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.2.0...main
+[Unreleased]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.2.1...main
+[4.2.1]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.2.0...4.2.1
 [4.2.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.1.0...4.2.0
 [4.1.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.0.0...4.1.0
 [4.0.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/3.18.1...4.0.0
