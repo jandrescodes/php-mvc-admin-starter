@@ -642,16 +642,16 @@
     "packages-dev": [
         {
             "name": "almasaeed2010/adminlte",
-            "version": "v4.10.4",
+            "version": "v4.10.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/ColorlibHQ/AdminLTE.git",
-                "reference": "9f1dc2a24d01e35553a935628a74af6e0eceddce"
+                "reference": "4ccd11ecb2b2994d953f7bffd435197a6477985d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/ColorlibHQ/AdminLTE/zipball/9f1dc2a24d01e35553a935628a74af6e0eceddce",
-                "reference": "9f1dc2a24d01e35553a935628a74af6e0eceddce",
+                "url": "https://api.github.com/repos/ColorlibHQ/AdminLTE/zipball/4ccd11ecb2b2994d953f7bffd435197a6477985d",
+                "reference": "4ccd11ecb2b2994d953f7bffd435197a6477985d",
                 "shasum": ""
             },
             "type": "library",
@@ -679,7 +679,7 @@
             ],
             "support": {
                 "issues": "https://github.com/ColorlibHQ/AdminLTE/issues",
-                "source": "https://github.com/ColorlibHQ/AdminLTE/tree/v4.10.4"
+                "source": "https://github.com/ColorlibHQ/AdminLTE/tree/v4.10.5"
             },
             "funding": [
                 {
@@ -691,7 +691,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-30T10:50:23+00:00"
+            "time": "2026-12-08T13:27:45+00:00"
         },
         {
             "name": "laravel/pint",
