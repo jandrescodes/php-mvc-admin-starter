@@ -10,7 +10,7 @@ PHP MVC admin starter, product name **Gridge** (the repo and package keep `php-m
 control. AdminLTE 4 / Bootstrap 5.3 without jQuery (released as `4.0.0`; the `3.x` tags are AdminLTE 3,
 migration spec in `specs/001-adminlte-migration/`), PDO/MySQL, Composer native
 PSR-4 autoloading. Pure PHP, **no build process** (no Makefile, no bundler — frontend assets are static files in
-`public/`, copied from npm/Composer by `npm run assets`). Current release tag: `4.2.1`.
+`public/`, copied from npm/Composer by `npm run assets`). Current release tag: `4.3.0`.
 
 ## Setup
 
@@ -53,7 +53,7 @@ composer check                 # lint + stan + all suites — the CI gate; run b
   `composer install` (dev, all 3 CI jobs, prod) since `vendor/` is not committed. A `new TCPDF()`
   throws in the constructor under 7.x. 6.11.4 bundles 165 font files (full `dejavusans`) and works.
   Close any Dependabot PR that raises this constraint.
-- **`phpunit/phpunit` (`^11`) y `laravel/pint` (1.30.4) se quedan en su versión mientras el proyecto soporte PHP 8.2.** Verificado con `composer show -a`: pint 1.30.4 es la última que exige `^8.2`; desde 1.30.5 (y 1.30.6, 1.31, 1.32) exige `^8.3`. phpunit 11.5 exige `>=8.2`, la 12 exige `>=8.3` y la 13 `>=8.4.1`. `composer.json` fija `config.platform.php` en `8.2.0` para que Composer no resuelva (`composer update`) versiones que exijan más que el mínimo soportado; sin eso `^1.30` subiría pint a 1.30.6 y rompería `composer install` en el CI (PHP 8.2) y en local. Cierra los PR de Dependabot de pint ≥ 1.30.5 y phpunit ≥ 12 con `@dependabot ignore` hasta subir el mínimo de PHP en `composer.json` (`require.php` y `platform.php`) y en `tests.yml`.
+- **PHP mínimo 8.4.1** (lo exige PHPUnit 13). `composer.json` lo declara en `require.php` y `config.platform.php` (para que `composer update` no resuelva versiones que exijan más), y `tests.yml` usa 8.4: los tres se suben juntos.
 
 ### Dependencias frontend
 

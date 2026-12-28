@@ -345,5 +345,5 @@ Escribir tests PHPUnit para [nombre de la clase], cubriendo:
 
 ---
 
-_Última actualización: 4.2.1_
+_Última actualización: 4.3.0_
 _Mantener sincronizado con AGENTS.md al iniciar cada sprint._
