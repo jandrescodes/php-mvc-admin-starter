@@ -23,7 +23,7 @@ mkdir -p public/uploads/users
 chmod 777 public/uploads/users/
 ```
 
-- **PHP 8.2+** with PDO + GD extensions. Apache/Nginx, MariaDB/MySQL.
+- **PHP 8.4.1+** with PDO + GD extensions. Apache/Nginx, MariaDB/MySQL.
 - `APP_URL` **must end with `/public`** (e.g. `http://localhost/php-mvc-admin-starter/public`) — without it the router and assets break. Common issue on XAMPP/WAMP with no VirtualHost pointing at `public/`.
 - Apache runs as `daemon` on LAMPP; `public/uploads/users/` must be `777` (or web-server-owned) or `move_uploaded_file()` silently fails.
 - `public/uploads/users/.htaccess` blocks PHP execution — never remove it.

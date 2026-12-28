@@ -7,7 +7,7 @@
 
 **A PHP MVC admin starter: authentication, users, roles and permissions, ready to build on.**
 
-[![PHP Version](https://img.shields.io/badge/PHP-8.2%2B-blue)](https://php.net)
+[![PHP Version](https://img.shields.io/badge/PHP-8.4.1%2B-blue)](https://php.net)
 [![Version](https://img.shields.io/badge/version-4.2.1-green)](CHANGELOG.md)
 [![Tests](https://github.com/jandrescodes/php-mvc-admin-starter/actions/workflows/tests.yml/badge.svg)](https://github.com/jandrescodes/php-mvc-admin-starter/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -66,7 +66,7 @@
 
 ## Requirements
 
-- PHP 8.2+ with **PDO** and **GD** extensions
+- PHP 8.4.1+ with **PDO** and **GD** extensions
 - MySQL 5.7+ / MariaDB 10.4+
 - Apache 2.4+ or Nginx
 
@@ -223,12 +223,12 @@ changes are skipped via `paths-ignore` (css/js changes run, since `quality` veri
 
 | Layer        | Technology                                                |
 | ------------ | --------------------------------------------------------- |
-| Backend      | PHP 8.2, PDO, Composer (native PSR-4 autoloading)         |
+| Backend      | PHP 8.4, PDO, Composer (native PSR-4 autoloading)         |
 | Dependencies | PHPMailer, TCPDF, phpdotenv (via Composer)                |
 | UI framework | AdminLTE 4, Bootstrap 5.3, Bootstrap Icons                |
 | JavaScript   | Vanilla JS, Tabulator, Tom Select, SweetAlert2, Chart.js  |
 | Database     | MySQL / MariaDB                                           |
-| Testing      | PHPUnit 11 (unit + integration suites, GitHub Actions CI) |
+| Testing      | PHPUnit 13 (unit + integration suites, GitHub Actions CI) |
 | Quality      | PHPStan (level 5), Laravel Pint (PSR-12), Dependabot      |
 
 ## Security

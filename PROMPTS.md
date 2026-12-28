@@ -130,7 +130,7 @@ de aplicaciones MVC y MySQL.
 
 [Contexto]
 Proyecto: php-mvc-admin-starter — PHP MVC custom (sin framework; Composer para dependencias de terceros).
-Stack: PHP 8.2+, PDO/MySQL, JS nativo (sin jQuery), AdminLTE 4.
+Stack: PHP 8.4+, PDO/MySQL, JS nativo (sin jQuery), AdminLTE 4.
 Archivo donde ocurre el error: [ruta completa]
 Método/función afectada: [nombre]
 
@@ -305,11 +305,11 @@ Usar cuando: se quiere aumentar la cobertura de una clase del proyecto con PHPUn
 
 ```
 [Rol]
-Actúa como desarrollador PHP Senior especializado en testing con PHPUnit 11
+Actúa como desarrollador PHP Senior especializado en testing con PHPUnit 13
 y arquitectura MVC custom sin framework.
 
 [Contexto]
-Proyecto: php-mvc-admin-starter — PHP 8.2+, PDO/MySQL, Composer PSR-4.
+Proyecto: php-mvc-admin-starter — PHP 8.4+, PDO/MySQL, Composer PSR-4.
 Suite activa: [Unit | Integration]
 Clase a testear: [ruta completa — ej: app/Core/Auth.php]
 

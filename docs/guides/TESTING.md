@@ -1,6 +1,6 @@
 # Testing
 
-This project uses **PHPUnit 11** with two independent suites.
+This project uses **PHPUnit 13** with two independent suites.
 
 ---
 
