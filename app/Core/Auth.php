@@ -211,9 +211,17 @@ final class Auth
 
     /**
      * Re-sincroniza la huella tras un cambio de contraseña hecho desde esta misma sesión.
+     *
+     * @param string|null $hash Hash que esta sesión acaba de guardar; sin él se lee de la BD,
+     *                          que puede traer ya un cambio concurrente
      */
-    public static function syncPasswordFingerprint(): void
+    public static function syncPasswordFingerprint(?string $hash = null): void
     {
+        if ($hash !== null) {
+            $_SESSION['pw_fp'] = hash('sha256', $hash);
+            return;
+        }
+
         $userId = (int) ($_SESSION['user_id'] ?? 0);
         $state  = $userId > 0 ? (new User())->getSessionState($userId) : null;
         if ($state) {
@@ -323,16 +331,19 @@ final class Auth
 
     /**
      * Issues a remember-me cookie and persists the token hash in the DB.
+     *
+     * @param string|null $passwordHash Si se indica, no se emite cuando la contraseña ya cambió
      */
-    public static function issueRememberCookie(int $userId): void
+    public static function issueRememberCookie(int $userId, ?string $passwordHash = null): void
     {
         $token     = bin2hex(random_bytes(32));
         $tokenHash = hash('sha256', $token);
         $lifetime  = self::cookieLifetime();
         $expires   = date('Y-m-d H:i:s', time() + $lifetime);
 
-        (new User())->setRememberToken($userId, $tokenHash, $expires);
-        self::setCookie($token, time() + $lifetime);
+        if ((new User())->setRememberToken($userId, $tokenHash, $expires, $passwordHash)) {
+            self::setCookie($token, time() + $lifetime);
+        }
     }
 
     /**

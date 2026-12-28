@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-28
+
+Minimum PHP raised to 8.4.1, password hash upgrade on sign-in and dependency updates.
+
+### Changed
+
+- **Breaking:** the minimum PHP version is now 8.4.1; servers on PHP 8.2 or 8.3 are no longer supported. Upgrade PHP on the server before deploying this version. CI runs on PHP 8.4.
+- PHPMailer 7.4.1 → 7.5.0 (maintenance release).
+- AdminLTE 4.10.4 → 4.10.5 (copied to `public/`).
+- PHPUnit 11 → 13.5, Laravel Pint 1.30.4 → 1.33 and PHPStan 2.4.0 → 2.4.1 (development only).
+
+### Security
+
+- Sign-in: the dummy password check for unknown users uses the same bcrypt cost as `PASSWORD_DEFAULT` (12 since PHP 8.4), and locked accounts and rejected sign-ins of accounts with an older hash cost take the same bcrypt work, so response time does not reveal which accounts exist. Stored hashes with an older cost are regenerated on the next successful login; when that happens, the account's other sessions and remembered devices are closed once.
+- Sign-in: the hash upgrade never overwrites a password changed at the same moment, and no session or remember-me cookie stays valid for the replaced password.
+- The seeded demo users ship with cost-12 password hashes (same passwords).
+- Laravel Pint 1.33 includes the fix for GHSA-x3fj-vxgr-g763 (arbitrary file write outside the project through `pint.json`; development only).
+
+### Upgrade notes
+
+- Put the server on PHP 8.4.1 or later (with PDO and GD) **before** deploying this version, then run `composer install --no-dev`.
+- Accounts created before this version have an older password hash: on their next sign-in it is regenerated, which closes their other sessions and remembered devices once.
+- No database changes. Existing installations may set `APP_VERSION=4.3.0` in their `.env`.
+
 ## [4.2.1] - 2026-12-11
 
 Dependency security update (PHPMailer) and frontend library patch bumps.
@@ -1082,7 +1106,8 @@ If upgrading from 3.0.x, follow these steps:
 - SQL injection protection with prepared statements
 - XSS prevention with input sanitization
 
-[Unreleased]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.2.1...main
+[Unreleased]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.3.0...main
+[4.3.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.2.1...4.3.0
 [4.2.1]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.2.0...4.2.1
 [4.2.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.1.0...4.2.0
 [4.1.0]: https://github.com/jandrescodes/php-mvc-admin-starter/compare/4.0.0...4.1.0

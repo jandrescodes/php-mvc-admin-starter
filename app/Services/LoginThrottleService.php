@@ -116,6 +116,34 @@ class LoginThrottleService
     }
 
     /**
+     * Costes bcrypt que hay que calcular tras verificar un hash de coste c para igualar el
+     * tiempo de uno de coste d: 2^c + (2^c + … + 2^(d-1)) = 2^d.
+     *
+     * @return int[] Vacío si el hash no es bcrypt o no está por debajo del coste actual
+     */
+    public static function compensationCosts(string $hash): array
+    {
+        $info = password_get_info($hash);
+        if ($info['algo'] !== PASSWORD_BCRYPT || $info['options']['cost'] >= PASSWORD_BCRYPT_DEFAULT_COST) {
+            return [];
+        }
+
+        return range($info['options']['cost'], PASSWORD_BCRYPT_DEFAULT_COST - 1);
+    }
+
+    /**
+     * Gasta el tiempo que le falta a la verificación de un hash con coste anterior, para que
+     * un acceso rechazado no revele que la cuenta existe.
+     */
+    public function compensateTiming(string $hash): void
+    {
+        foreach (self::compensationCosts($hash) as $cost) {
+            // Cadena fija: password_hash() rechaza contraseñas con byte nulo.
+            $discarded = password_hash('timing-compensation', PASSWORD_BCRYPT, ['cost' => $cost]);
+        }
+    }
+
+    /**
      * Converts a number of seconds into a human-readable string.
      * Example: 270 → "4 minutos 30 segundos"
      *

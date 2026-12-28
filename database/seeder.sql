@@ -26,7 +26,7 @@ INSERT INTO permissions (name, description, status) VALUES
 
 -- =========================================================================
 -- USERS  (password for all: admin123)
--- Hash: $2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni
+-- Hash: $2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS
 --
 -- created_at is spread across the last 6 months so the dashboard
 -- line chart always shows meaningful data regardless of run date.
@@ -42,65 +42,65 @@ INSERT INTO users (
 -- Month -6: founding admin
 ('Administrator', 'System',   NULL,
  'DNI', '12345678', 'Main office',          '900111111', 'admin@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 1, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 6 MONTH), '%Y-%m-01 08:00:00')),
 -- Month -5
 ('Ana',      'Paredes',  'Molina',
  'DNI', '42345678', 'Av. Primavera 123',    '900222222', 'ana.paredes@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 2, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 5 MONTH), '%Y-%m-05 09:00:00')),
 ('Carlos',   'Rojas',    'Vega',
  'DNI', '52345678', 'Jr. Lima 456',         '900333333', 'carlos.rojas@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 4, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 5 MONTH), '%Y-%m-12 10:00:00')),
 -- Month -4
 ('Lucia',    'Quispe',   'Salas',
  'CE',  'X1234567', 'Calle Norte 789',      '900444444', 'lucia.quispe@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  0, 4, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 4 MONTH), '%Y-%m-03 11:00:00')),
 ('Diego',    'Torres',   'Luna',
  'PAS', 'PA998877', 'Av. Central 1001',     '900555555', 'diego.torres@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 4, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 4 MONTH), '%Y-%m-18 14:00:00')),
 ('Sofia',    'Mendoza',  'Cruz',
  'DNI', '61234567', 'Av. Los Pinos 234',    '900666666', 'sofia.mendoza@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 3, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 4 MONTH), '%Y-%m-22 15:30:00')),
 -- Month -3
 ('Miguel',   'Flores',   'Ramos',
  'DNI', '71234567', 'Jr. Cusco 890',        '900777777', 'miguel.flores@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 2, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 3 MONTH), '%Y-%m-07 08:30:00')),
 ('Valeria',  'Castro',   NULL,
  'DNI', '81234567', 'Calle Sur 456',        '900888888', 'valeria.castro@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 3, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 3 MONTH), '%Y-%m-15 09:45:00')),
 ('Roberto',  'Herrera',  'Diaz',
  'CE',  'Y9876543', 'Av. Norte 321',        '900999999', 'roberto.herrera@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  0, 4, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 3 MONTH), '%Y-%m-28 16:00:00')),
 -- Month -2
 ('Elena',    'Vargas',   'Pinto',
  'DNI', '91234567', 'Jr. Arequipa 789',     '901000001', 'elena.vargas@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 2, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 2 MONTH), '%Y-%m-10 10:00:00')),
 ('Jorge',    'Aguirre',  'Soto',
  'DNI', '10234567', 'Calle Este 123',       '901000002', 'jorge.aguirre@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 4, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 2 MONTH), '%Y-%m-20 11:30:00')),
 -- Month -1
 ('Patricia', 'Lara',     'Mora',
  'PAS', 'PB112233', 'Av. Oeste 456',        '901000003', 'patricia.lara@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 3, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-05 08:00:00')),
 ('Fernando', 'Rios',     NULL,
  'DNI', '11234567', 'Jr. Miraflores 890',   '901000004', 'fernando.rios@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  0, 4, DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 1 MONTH), '%Y-%m-18 14:00:00')),
 -- Current month
 ('Isabel',   'Navarro',  'Leon',
  'DNI', '12134567', 'Calle Central 234',    '901000005', 'isabel.navarro@sistema.com',
- '$2y$10$qot77JOYGGz5WTgp8TEor.jH3hwSOJ0fhu027oy5XbeM9P3RRnmni',
+ '$2y$12$/7idGeayPJoI2Fnx0UPvXe5RLy1D8zOM0hg7Exj2oBkz15uqWyYjS',
  1, 4, NOW());
 
 -- =========================================================================

@@ -4,7 +4,7 @@ Reference for the libraries copied into `public/` by `npm run assets` (rules and
 
 | Archivo en `public/`                                            | Origen                                               | sha384                                                             |
 | --------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
-| `js/lib/adminlte/adminlte.min.js`                               | AdminLTE 4.10.4, Composer (`almasaeed2010/adminlte`) | `ky4R5IJyZE88cWx3sapvKF0JUhiVH+60KQ1lPRf0asgYV3iyneYnG2i3Fqmcso+p` |
+| `js/lib/adminlte/adminlte.min.js`                               | AdminLTE 4.10.5, Composer (`almasaeed2010/adminlte`) | `Udw6htn6aIWQ45+x9jj4MbY4IsWaKWmz02sY/k4+AgVM5FpL7KOzFI91o930wX+0` |
 | `js/lib/bootstrap/bootstrap.bundle.min.js`                      | Bootstrap 5.3.8, npm                                 | `FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI` |
 | `js/lib/overlayscrollbars/overlayscrollbars.browser.es6.min.js` | OverlayScrollbars 2.16.0, npm                        | `8Ko/rTyh+vMEKn5C3G3cFsAqjuuMebZHqRNfP2OgbQtJDDMOWXmWrP6OhJQaMXyk` |
 | `js/plugins/tabulator/tabulator.min.js`                         | Tabulator 6.6.1, npm                                 | `G2ks3Wc8ERwZQbUnD+D54IZmFUlgMENIYP7tgDtz5ANc7yNyu+z0+4qn7Iit8jsH` |

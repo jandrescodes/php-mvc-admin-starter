@@ -33,12 +33,12 @@ All authentication, session, and remember-me concerns are centralised in the sta
 | `Auth::checkTimeout()`                       | Destroys session and returns `false` if idle > `SESSION_LIFETIME`; fail-closed if `last_access` key missing         |
 | `Auth::checkSecurity()`                      | Destroys session and returns `false` if IP or User-Agent changed; fail-closed if keys missing                       |
 | `Auth::checkAccountState()`                  | Destroys session and returns `false` if the account is no longer active or its password hash changed (`pw_fp`)      |
-| `Auth::syncPasswordFingerprint()`            | Re-syncs `pw_fp` after a password change made from the current session (keeps it alive)                             |
+| `Auth::syncPasswordFingerprint(?string $hash)` | Re-syncs `pw_fp` after a password change made from the current session (keeps it alive); uses the given hash, else reads it from the DB |
 | `Auth::canGrantPermissionIds(array $ids)`    | `true` for admins; for everyone else only if they hold every permission in `$ids`                                   |
 | `Auth::canManageUser(array $target)`         | `true` for admins; otherwise only if the target's effective permissions (role + direct) are a subset of the actor's |
 | `Auth::reloadPermissions()`                  | Rebuilds the session permission cache from the DB (role + direct) and re-reads the role flags — used after a self-edit |
 | `Auth::refreshPermissionsIfStale()`          | Reloads permission cache and role flags (`user_is_admin`, `user_role`) from DB if `permissions_updated_at` is newer than session timestamp |
-| `Auth::issueRememberCookie(int $userId)`     | Generates token, stores SHA-256 hash in DB, sets cookie                                                             |
+| `Auth::issueRememberCookie(int $userId, ?string $passwordHash)` | Generates token, stores SHA-256 hash in DB, sets cookie; with `$passwordHash`, only while the password is still that one |
 | `Auth::attemptRememberLogin()`               | Validates cookie token, auto-logs in, rotates token                                                                 |
 | `Auth::clearRememberCookie(int $userId)`     | NULLs DB token, expires cookie                                                                                      |
 
@@ -83,7 +83,7 @@ Implemented in `App\Core\Auth`. Controlled by three `.env` variables:
 
 **How it works:**
 
-1. User checks "Remember me" on login → `AuthController` calls `Auth::issueRememberCookie($userId)`.
+1. User checks "Remember me" on login → `AuthController` calls `Auth::issueRememberCookie($userId, $passwordHash)`; nothing is issued if the password changed since it was verified.
 2. A 64-char hex token is generated with `random_bytes(32)`; its SHA-256 hash is stored in `users.remember_token` with an expiry in `users.remember_token_expires`. The plain token goes into the cookie.
 3. On every request without an active session, `AuthMiddleware` calls `Auth::attemptRememberLogin()`:
     - Reads the cookie, hashes it, looks up `users` where `remember_token = hash AND expires > NOW() AND status = 1`.
@@ -119,9 +119,9 @@ Implemented in `App\Services\LoginThrottleService` + `App\Models\User`. Controll
 **How it works:**
 
 1. `AuthController::login()` resolves the user row via `User::findByEmail()` or `User::findByDocumentNumber()` **before** calling `password_verify`. A document number is unique only together with its document type, so when two accounts share the number `findByDocumentNumber()` returns `false` (nothing is guessed) and those accounts sign in by email.
-2. If the user exists, `LoginThrottleService::isLocked()` evaluates `locked_until` vs `NOW()` (lazy — no write). If locked, the request is rejected with the same generic message used for a wrong password and `password_verify` is never called.
+2. If the user exists, `LoginThrottleService::isLocked()` evaluates `locked_until` vs `NOW()` (lazy — no write). If locked, the request is rejected with the same generic message used for a wrong password; the stored hash is not checked (only the dummy hash is verified, to keep the same cost).
 3. On a credential failure (wrong password), `LoginThrottleService::registerFailure()` calls `User::recordFailure()` — a single UPDATE that increments `login_attempts` and sets `locked_until` when the threshold is reached. Non-existent emails do not generate any DB write.
-4. On a successful login, `LoginThrottleService::clearOnSuccess()` resets all three throttle columns to their defaults.
+4. On a successful login, `LoginThrottleService::clearOnSuccess()` resets all three throttle columns to their defaults. If the stored hash is outdated (`password_needs_rehash`), `User::rehashPasswordIfNeeded()` saves a new one before the remember-me cookie is issued and `Auth::syncPasswordFingerprint()` receives that exact hash to keep the current session alive. The write is conditional on the stored hash still being the verified one: if the password changed in the meantime nothing is written, no remember-me cookie is issued and the next request closes the session; the account's other sessions and remembered devices are closed once. A failed rehash does not block the login.
 5. **Lazy unlock** — `locked_until` is evaluated on the next attempt. No cron job required. Once `locked_until ≤ NOW()`, `getLockStatus()` returns `locked=false`.
 
 **Forgot-password throttle:** `POST /forgot-password` creates a token and sends an email at most once per user every `PasswordResetController::RESET_COOLDOWN_MINUTES` (2). Inside the window nothing is created or sent, and the response is the same generic one (`PasswordReset::recentlyRequested()`).
@@ -142,8 +142,8 @@ last_attempt_at DATETIME NULL     DEFAULT NULL
 
 **Security properties:**
 
-- Locked accounts never reach `password_verify` — no timing information leaks.
-- Non-existent emails do not touch the per-account counters, and the failure message is identical (`Incorrect credentials or account temporarily locked.`) for unknown user, wrong password and locked account. A dummy `password_verify` against a fixed hash equalises timing for unknown users.
+- Locked accounts are never checked against their real hash; they verify the dummy hash, so they take as long as an unknown account.
+- Non-existent emails do not touch the per-account counters, and the failure message is identical (`Incorrect credentials or account temporarily locked.`) for unknown user, wrong password and locked account. A dummy `password_verify` against a fixed hash equalises timing for unknown users; that hash (`AuthController::DUMMY_HASH`) must use the same cost as `PASSWORD_DEFAULT`, otherwise response time reveals which accounts exist. An existing account whose hash has an older bcrypt cost verifies faster, so every rejected sign-in of it spends the difference (`LoginThrottleService::compensateTiming()`); the hash itself is upgraded on its next successful login. Known accounts still do a few more database writes than unknown ones, which this does not equalise.
 - **Per-IP cap:** `AuthController` rejects the attempt when `ActivityLog::countRecentFailedLogins()` finds ≥ 30 `login_failed` rows from the same `REMOTE_ADDR` in the last 15 minutes (`IP_MAX_FAILURES` / `IP_WINDOW_MINUTES`). It covers attempts against non-existent accounts, which the per-account counter cannot see. Behind a reverse proxy `REMOTE_ADDR` is the proxy's address, so restore the client IP at the web-server level or the cap would lock everyone out together.
 - The login identifier is truncated to 100 characters before it is logged, and the password is never trimmed.
 - Lockout by account is a known DoS vector; mitigated by admin manual unlock and configurable lockout duration.
