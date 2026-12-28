@@ -4,6 +4,7 @@ namespace App\Models\Traits;
 
 use PDO;
 use PDOException;
+use ValueError;
 
 /**
  * UserPasswordTrait
@@ -38,6 +39,44 @@ trait UserPasswordTrait
             $hash = $stmt->fetchColumn();
             return password_verify($currentPassword, $hash);
         } catch (PDOException $e) {
+            $this->failFromException($e);
+            return false;
+        }
+    }
+
+    /**
+     * Regenera un hash con coste o algoritmo anteriores al actual, con la contraseña ya verificada.
+     * Solo escribe si el hash guardado sigue siendo el verificado, para no deshacer un cambio de
+     * contraseña concurrente. Como cambia el hash, cierra las demás sesiones y los dispositivos recordados.
+     *
+     * @param string|null $newHash Recibe el hash guardado
+     * @return bool True solo si se guardó un hash nuevo
+     */
+    public function rehashPasswordIfNeeded(int $id, string $password, string $hash, ?string &$newHash = null): bool
+    {
+        $newHash = null;
+        if (!password_needs_rehash($hash, PASSWORD_DEFAULT)) {
+            return false;
+        }
+
+        try {
+            $rehashed = password_hash($password, PASSWORD_DEFAULT);
+            $stmt = $this->connection->prepare(
+                "UPDATE {$this->table}
+                 SET password = :password, remember_token = NULL, remember_token_expires = NULL
+                 WHERE id = :id AND password = :verified"
+            );
+            $stmt->bindValue(':password', $rehashed, PDO::PARAM_STR);
+            $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+            $stmt->bindValue(':verified', $hash, PDO::PARAM_STR);
+            $stmt->execute();
+            if ($stmt->rowCount() !== 1) {
+                return false;
+            }
+            $newHash = $rehashed;
+            return true;
+        } catch (ValueError | PDOException $e) {
+            // bcrypt verifica pero no vuelve a hashear una contraseña con byte nulo; no debe impedir el acceso.
             $this->failFromException($e);
             return false;
         }
@@ -109,20 +148,25 @@ trait UserPasswordTrait
      * @param int    $userId
      * @param string $tokenHash
      * @param string $expires   DateTime string (Y-m-d H:i:s)
+     * @param string|null $passwordHash Si se indica, solo guarda mientras la contraseña siga siendo esa
      * @return bool
      */
-    public function setRememberToken(int $userId, string $tokenHash, string $expires): bool
+    public function setRememberToken(int $userId, string $tokenHash, string $expires, ?string $passwordHash = null): bool
     {
         try {
             $stmt = $this->connection->prepare(
                 "UPDATE {$this->table}
                  SET remember_token = :token, remember_token_expires = :expires
-                 WHERE id = :id"
+                 WHERE id = :id" . ($passwordHash !== null ? ' AND password = :password' : '')
             );
             $stmt->bindParam(':token', $tokenHash, PDO::PARAM_STR);
             $stmt->bindParam(':expires', $expires, PDO::PARAM_STR);
             $stmt->bindParam(':id', $userId, PDO::PARAM_INT);
-            return $stmt->execute();
+            if ($passwordHash !== null) {
+                $stmt->bindValue(':password', $passwordHash, PDO::PARAM_STR);
+            }
+            $ok = $stmt->execute();
+            return $passwordHash === null ? $ok : $stmt->rowCount() === 1;
         } catch (PDOException $e) {
             $this->failFromException($e);
             return false;

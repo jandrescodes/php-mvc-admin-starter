@@ -15,7 +15,8 @@ class AuthController extends Controller
     private const IP_WINDOW_MINUTES = 15;
     private const IP_MAX_FAILURES   = 30;
     // Hash bcrypt de un valor aleatorio descartado; nunca coincide con una contraseña real.
-    private const DUMMY_HASH        = '$2y$10$hPChoe6qrdFzhl0cEpA8AuMSADJxPFcwyNQW4sHsPUnK81IgrYyOa';
+    // Su coste debe ser el de PASSWORD_DEFAULT: si difiere, el tiempo de respuesta delata qué cuentas existen.
+    private const DUMMY_HASH        = '$2y$12$sKBEoaaa5XX62oA3vQg2t.3yvfdjiZTZW3BbDo1CRe.gEewkNQu0i';
 
     private User                 $userModel;
     private LoginThrottleService $throttle;
@@ -61,19 +62,25 @@ class AuthController extends Controller
             : $this->userModel->findByDocumentNumber($identifier);
 
         // 2. Throttle check — only when the user exists
-        if ($user) {
-            $lock = $this->throttle->isLocked($user);
-            if ($lock['locked']) {
-                // Mensaje genérico: distinguir "bloqueada" revelaría que la cuenta existe.
-                $_SESSION['message'] = self::GENERIC_FAILURE;
-                $_SESSION['icon']    = 'error';
-                $this->redirect(URL . 'login');
-            }
-        }
+        $locked = $user && $this->throttle->isLocked($user)['locked'];
 
         // 3. Verify password
-        // Hash ficticio para que una cuenta inexistente tarde lo mismo que una real.
-        $validCredentials = password_verify($password, $user['password'] ?? self::DUMMY_HASH) && $user;
+        // El hash ficticio iguala el tiempo de una cuenta inexistente o bloqueada al de una real.
+        $passwordMatches = password_verify($password, $locked ? self::DUMMY_HASH : ($user['password'] ?? self::DUMMY_HASH));
+
+        if ($locked) {
+            // Mensaje genérico: distinguir "bloqueada" revelaría que la cuenta existe.
+            $_SESSION['message'] = self::GENERIC_FAILURE;
+            $_SESSION['icon']    = 'error';
+            $this->redirect(URL . 'login');
+        }
+
+        $validCredentials = $passwordMatches && $user;
+
+        // Un hash antiguo se verifica más rápido que el ficticio: se compensa en todo acceso rechazado.
+        if ($user && (!$validCredentials || (int) $user['status'] !== User::STATUS_ACTIVE)) {
+            $this->throttle->compensateTiming($user['password']);
+        }
 
         if (!$validCredentials) {
             // Register failure only when the user exists (avoid phantom rows)
@@ -113,6 +120,13 @@ class AuthController extends Controller
         regenerateCSRFToken();
         $this->throttle->clearOnSuccess($user);
 
+        // Antes de emitir la cookie: el cambio de hash revoca el token remember-me y la huella de sesión.
+        $passwordHash = $user['password'];
+        if ($this->userModel->rehashPasswordIfNeeded((int) $user['id'], $password, $passwordHash, $newHash)) {
+            $passwordHash = $newHash;
+            Auth::syncPasswordFingerprint($passwordHash);
+        }
+
         AuditLogger::log(
             'auth',
             'login',
@@ -121,7 +135,7 @@ class AuthController extends Controller
         );
 
         if (!empty($_POST['remember']) && $_POST['remember'] === '1') {
-            Auth::issueRememberCookie((int) $user['id']);
+            Auth::issueRememberCookie((int) $user['id'], $passwordHash);
         }
 
         $_SESSION['welcome_user'] = $_SESSION['user_name'];
