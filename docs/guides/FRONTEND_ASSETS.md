@@ -10,7 +10,7 @@ Reference for the libraries copied into `public/` by `npm run assets` (rules and
 | `js/plugins/tabulator/tabulator.min.js`                         | Tabulator 6.6.1, npm                                 | `G2ks3Wc8ERwZQbUnD+D54IZmFUlgMENIYP7tgDtz5ANc7yNyu+z0+4qn7Iit8jsH` |
 | `js/plugins/tom-select/tom-select.complete.min.js`              | Tom Select 2.6.2, npm                                | `1mYKSrq1Nu5YJmWrIU9cvwWQlUyyukJJM9XMkAxY03nb/T69CK+Sn7rjFxVU3SSM` |
 | `js/plugins/chart/chart.umd.min.js`                             | Chart.js 4.5.1, npm                                  | `jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ` |
-| `js/plugins/sweetalert2/sweetalert2.min.js`                     | SweetAlert2 11.26.26, npm                            | `3pD12cc9u27d/2O+U/2GRTd0qIzk7MY7yC3zJ/gJIUpueWR5T+BZ8h4hns7d3Ajw` |
+| `js/plugins/sweetalert2/sweetalert2.min.js`                     | SweetAlert2 11.26.28, npm                            | `LkimjMADry1e37gL5v1cuS8wMLalzBsYcd9hzyHKBRrP1E8FKaNkT7wjlYQHwrgF` |
 | `js/plugins/utils/xlsx.full.min.js`                             | SheetJS 0.20.3, `cdn.sheetjs.com` (**a mano**)       | `EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT` |
 | `js/plugins/utils/jspdf.umd.min.js`                             | jsPDF 4.2.1, npm                                     | `qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3` |
 | `js/plugins/utils/jspdf.plugin.autotable.min.js`                | jspdf-autotable 5.0.9, npm                           | `A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3` |

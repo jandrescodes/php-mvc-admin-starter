@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- SweetAlert2 11.26.26 → 11.26.28 (copied to `public/`).
+
 ## [4.3.0] - 2026-12-28
 
 Minimum PHP raised to 8.4.1, password hash upgrade on sign-in and dependency updates.
