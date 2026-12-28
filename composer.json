@@ -3,16 +3,16 @@
     "description": "PHP MVC admin starter with authentication, user management and permission-based access control",
     "type": "project",
     "require": {
-        "php": ">=8.2",
+        "php": ">=8.4.1",
         "phpmailer/phpmailer": "^7.1",
         "tecnickcom/tcpdf": "^6.11",
         "vlucas/phpdotenv": "^5.6"
     },
     "require-dev": {
         "almasaeed2010/adminlte": "^4.10",
-        "laravel/pint": "^1.30",
-        "phpstan/phpstan": "^2.2",
-        "phpunit/phpunit": "^11.0"
+        "laravel/pint": "^1.33",
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^13.5"
     },
     "autoload": {
         "psr-4": {
@@ -44,7 +44,7 @@
         "optimize-autoloader": true,
         "sort-packages": true,
         "platform": {
-            "php": "8.2.0"
+            "php": "8.4.1"
         }
     }
 }
